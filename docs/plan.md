@@ -1,0 +1,234 @@
+# Plan
+
+Written on December 28, 2026, before any modeling code in this project. The questions, scoring,
+seasons, thresholds and decision rules below were fixed first. Anything changed later goes in the
+amendment log at the end, and a change made after seeing a result is marked that way.
+
+Before writing this I ran a rough model once and looked over the data files. Section 2 lists what
+that showed.
+
+## 1. What the project asks
+
+1. **How close can free public data get to the closing line?** My first model, `nba-winpred`, rates
+   teams. This one rates players. What share of the gap between the first model and the closing line
+   does it close, using only what was known before tip? The goal is half or more.
+2. **What is a player worth when he sits?** How many points of margin, and how much win probability,
+   does a team lose, and who picks up his minutes?
+3. **Where does the rest of the gap come from?** How much is ratings, how much is minutes, how much
+   is knowing who plays, and what's left?
+
+It probably won't beat the line, and nothing here is built to find out what to bet. The line is a
+yardstick, because it is the best public forecast there is.
+
+## 2. Results already seen
+
+These were known before the plan. None of them can be called a finding of this project's tests.
+
+A rough model was built on December 28, 2026, with first settings and no tuning. It keeps 14 box
+score stats per player per minute, pulls each player toward a league average, estimates minutes from
+a moving average, adds up each team, and puts the difference beside Elo, rest and back-to-backs. I
+ran it again the same day on fresh files and got the same historical numbers.
+
+**Regular-season games matched to the closing moneyline, 2009-10 to December 22, 2022 (15,891 games)**
+
+| | AUC | Brier (lower is better) |
+|---|---|---|
+| Elo and rest | 0.713 | 0.2109 |
+| Players, last game's lineup | 0.720 | 0.2090 |
+| Players, who actually played | 0.727 | 0.2067 |
+| Closing line | 0.736 | 0.2034 |
+
+`nba-winpred` reports 0.710 and 0.2117 for its best public model on 15,904 games.
+
+**Average miss on the final margin, in points**
+
+| | 2009-10 to 2024-25 (19,101 games) | 2025-26 (1,230 games) |
+|---|---|---|
+| Elo and rest | 10.01 | 11.41 |
+| Players, last game's lineup | 9.92 | 11.27 |
+| Players, who actually played | 9.89 | 11.17 |
+| The line | 9.68 | 10.85 |
+
+**This season, with that morning's injury list**
+
+| | Brier, 445 games | Margin miss, 445 games | Brier, 457 games | Margin miss, 457 games |
+|---|---|---|---|---|
+| Elo and rest | 0.2264 | 11.45 | 0.2250 | 11.41 |
+| Players, last game's lineup | 0.2200 | 11.27 | 0.2189 | 11.22 |
+| Players, that morning's list | 0.2175 | 11.22 | 0.2168 | 11.19 |
+| Players, who actually played | 0.2161 | 11.18 | 0.2156 | 11.17 |
+| The line | | 10.94 | | 10.96 |
+
+The 457-game column is the rerun, after 12 more games. On the 445 games the morning list beat the
+last lineup by 0.0026, with a 95% range of -0.0008 to 0.0060, so that gain isn't proven.
+
+Also seen: the free play-by-play files carry a point spread for each game. It correlates with the
+closing spread in my older file at 0.993 to 0.998 and misses the final margin by the same amount
+(9.48 against 9.47 points in 2017-18, 9.73 against 9.76 in 2022-23, 10.51 against 10.52 in 2024-25).
+
+**So the seasons through 2025-26, and this season through December 28, 2026, have all been looked at
+in some form.** The only clean test is games played after this plan was committed.
+
+## 3. Seasons and what each is for
+
+A season goes by the year it ends, so 2027 means 2026-27.
+
+| Games | Used for |
+|---|---|
+| 2007-08 and 2008-09 | Warming up ratings, and the first training season |
+| 2009-10 to 2022-23 | Picking settings. Each season is forecast by a model fit on the seasons before it |
+| 2023-24 to 2025-26 | A check. A finished version is scored here once, and every look is logged in section 10 |
+| October 20 to December 28, 2026 | Building the parts that need an injury list, which exists for this season only |
+| December 29, 2026 on | The test. Only forecasts published before tip count |
+
+Regular-season games are scored. Playoff games feed the ratings and are forecast on the live page,
+with their own line in the record. Games with a team outside the league's 30 (All-Star, exhibitions)
+are left out everywhere.
+
+## 4. Scoring
+
+- **Win probability:** Brier score, the average squared miss. Also log loss, with forecasts held
+  between 1% and 99%, and AUC.
+- **Margin and total:** the average miss in points.
+- **Calibration:** games sorted into ten equal groups by forecast, average forecast against how
+  often the home team won.
+- **Ranges:** 95%, from 10,000 resamples of whole game days, seed 2027. Games on one day share news
+  and forecasts, so they stay together.
+- **The line as a win probability:** the closing moneyline with the margin taken out in proportion.
+  Where there is no moneyline, the spread turned into a probability by a logistic curve fit on
+  seasons through 2021-22.
+- **Distance from the line:** the average squared difference between a forecast and the line's win
+  probability. Results are noisy and the line is not, so this shows progress on far fewer games. It
+  is a second measure and never replaces the first.
+
+**When a change is kept.** On the settings seasons, a change has to lower the pooled Brier score with
+a 95% range on the difference that leaves out zero. If the range covers zero, it can still be kept if
+it lowers the margin miss with a range that leaves out zero and does not raise the Brier score.
+Otherwise it is dropped and reported as a null.
+
+## 5. The main question
+
+Fixed now: share closed = (Brier of `nba-winpred` minus Brier of the engine) divided by (Brier of
+`nba-winpred` minus Brier of the closing line), all three on the same games. `nba-winpred` means its
+public logistic regression.
+
+It is reported on three sets of games, side by side:
+
+1. **History.** Regular-season games from 2009-10 to December 22, 2022 with a stored `nba-winpred`
+   forecast and a closing moneyline. The engine gets only what was known before tip. There were no
+   saved injury lists then, so it uses the last game's lineup or a forecast of who plays. Settings
+   were picked on these seasons, so this number flatters the engine a little.
+2. **Check.** 2023-24 to 2025-26. `nba-winpred` stops in 2022, so its method (ten-game form, rest,
+   back-to-backs, Elo, who played last game) is rebuilt on the new files. The rebuild has to land
+   within 0.0015 of the original's Brier score on the history games before it is used.
+3. **Live.** Published forecasts from December 29, 2026 on, against the same rebuild.
+
+If the check number is less than half of the history number, the check number leads.
+
+**What the live games can and can't settle.** About 750 regular-season games are left. The gap being
+split is about 0.008 of Brier score, and on 750 games the share will have a wide range. I expect it
+to agree or disagree with history and not to prove anything alone.
+
+## 6. The live record
+
+These rules start with the first run on GitHub.
+
+- A game belongs to its date in U.S. Eastern time. Each run forecasts the games of the current
+  Eastern date that have not started.
+- **Nothing is published within 10 minutes of tip.** The scheduled tip in the league's schedule is
+  the tip.
+- A forecast holds the win probability, margin and total, the lineup and minutes assumed, the date of
+  the injury list used, the model version, the time it was made, and a SHA-256 hash that also covers
+  the hash of the row before it. Changing any old row breaks every hash after it.
+- **No stored forecast is ever edited or removed.**
+- A later run adds a new forecast when any published number or the lineup has changed. When nothing
+  has changed it writes that down in the run log instead.
+- Two forecasts are graded for each game: the first, and the last before tip.
+- A game whose tip passes with no forecast is marked "missed." It is counted, left out of the score
+  and never filled in.
+- A forecast counts only if the game is played on the date it was made for. If a game is postponed,
+  its forecasts are void and it starts over on the new date.
+- A new model version starts on the day it is switched on. Old forecasts keep the version that made
+  them, and the record is never restated with a newer model.
+- An Elo-and-rest forecast is stored beside each one, so the simple method can't be added afterward.
+- If the day's injury list is missing, the newest list up to two days old is used. With none that
+  recent, the lineup is the last game's. The page says which.
+
+Several runs a day are scheduled because GitHub can start a scheduled job hours late.
+
+## 7. Version 1
+
+The rough model, written again with tests. Its fixed settings are the rough model's:
+
+- Fourteen stats per minute. Each past game counts 0.985 as much as the next. 600 minutes of weight on
+  the league average. 60% of a player's history carries into a new season.
+- Expected minutes are a moving average, 0.88 old and 0.12 new, scaled to 240 a team and capped at 40.
+- Elo moves 20 points a game with a margin multiplier, 80 points of home court, and a quarter of the
+  way back to 1505 each season.
+- Logistic regression (C = 0.05) for the winner and ridge regression (300) for the margin, fit on every
+  season before the one being forecast.
+- **The lineup:** everyone who played in the team's last five games, except players listed as Out or
+  Suspended and players whose latest game was for another team. "Day-To-Day" counts as playing.
+
+It has to match the tables in section 2, to the digits shown, before anything else is built.
+
+**The total is new.** It is the league's recent average total plus a ridge regression (300) on both
+teams' summed stats, measured from their own recent league average, plus rest. The recent average
+gives half weight to games a set number of games back. That number is picked from 100, 200, 400 and
+800 on the settings seasons by average miss. A plain "league's recent average" is the yardstick, along
+with the closing total through June 2025.
+
+## 8. Later versions, and what each has to do
+
+**Player ratings.** Rebuild who was on the floor from the substitutions, and infer who started each
+quarter. A game is used if no player's rebuilt minutes are more than 2 minutes off the box score and
+the average miss is 0.75 of a minute or less. The number of games lost is reported. Ratings come from
+ridge regression on how the score moves with each lineup, pulled toward the box score rating. The
+strength of the pull is picked on the settings seasons. Kept only under the rule in section 4.
+
+**Who plays, and how much.** For each player, a chance of playing and a number of minutes if he does.
+On history this can use rest, back-to-backs, recent minutes and who was missing lately. The injury
+list can only be tested on this season, and the site will say so. A minutes model has to beat the
+moving average on average miss in minutes, and then pass section 4's rule on games.
+
+**The simulator.** One set of simulated games gives the win probability, the margin and the total, so
+they agree with each other. It passes if, on the settings seasons, the forecast chance that the home
+team wins by more than k points is within 2 percentage points of what happened, for every k from -15
+to 15, and the same for totals within 15 points of the forecast. No simulated game ends tied.
+
+**What's he worth?** The browser tool has to match Python within 0.1 of a point.
+
+**Against the line.** The steps are scored in a fixed order: Elo and rest, team form (`nba-winpred`),
+box score players with the last lineup, better ratings, better minutes, that morning's list, who
+actually played, and the line. "Who actually played" knows more than anyone does before tip and is
+always labeled that way.
+
+If a result looks too good, I assume it saw the future and look for that first.
+
+## 9. Sources and their terms
+
+| Source | What comes from it | Terms | Read |
+|---|---|---|---|
+| [sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data) | Box scores, schedule, play-by-play with substitutions and a point spread, and a daily copy of the injury list. The project collects them from ESPN | CC BY 4.0, stated in the repository. Reuse and sharing are allowed with credit and a note of changes. Credited on the methods page | Dec 28, 2026 |
+| [NBA betting data, October 2007 to June 2024](https://www.kaggle.com/datasets/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024) on Kaggle, a later copy through June 2025 | Closing spreads and totals, and closing moneylines through December 22, 2022 | CC0, public domain. Used on my own computer to score forecasts. The file isn't in this repository | Dec 28, 2026 |
+| My own `nba-winpred` | Its stored forecasts, 2009-10 to December 22, 2022 | Mine | |
+
+**Read and not used**
+
+| Source | Why not | Read |
+|---|---|---|
+| NBA.com and the league's official injury report | The [terms](https://www.nba.com/termsofuse) (updated July 13, 2026) allow downloads for personal, noncommercial use, bar republishing on another website without written permission, and bar regularly updated statistics databases without consent. The report would help, since it comes out during the day | Dec 28, 2026 |
+| ESPN's own pages and feeds | Not read by script. Only the files sportsdataverse has published are used | |
+| Kalshi's API | Its developer agreement (version 1.1, section 3.1) allows storing data only for your own trading and bars sharing it without written permission | Dec 28, 2026 |
+| [The Odds API](https://the-odds-api.com/terms-and-conditions.html) | Its terms (updated August 31, 2026) allow showing prices, and values worked out from them, on a website, and bar passing on the raw data. My other site already pulls NBA prices twice a day, so an average line from those pulls could be shown here with no new calls. Version 1 doesn't need it: the free play-by-play files have the line the next day, which is when it's used | Dec 28, 2026 |
+
+## 10. Looks at the check seasons
+
+| Date | Version | What was scored |
+|---|---|---|
+| Dec 28, 2026 | Rough model | Section 2's tables |
+
+## 11. Amendments
+
+| Date | Change | Why | After seeing a result? |
+|---|---|---|---|
