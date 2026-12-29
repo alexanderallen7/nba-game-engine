@@ -5,6 +5,9 @@ laptop, since it needs the full downloads and about six minutes.
 
 Every box score and every line of play-by-play from one day on is scrambled, and the study is run on the result. No
 forecast made up to that day, or on it, may move. The week after has to move, or the scrambling did nothing.
+
+It doesn't cover the schedule, the closing lines (read only for scoring) or the injury lists. Those have their own test in
+test_minutes.py: no list a forecast reads holds an entry from later than the overnight copy.
 """
 import argparse
 import pickle

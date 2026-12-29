@@ -119,6 +119,15 @@ def test_an_old_list_is_put_back_to_how_it_stood_overnight():
     assert len(sources.known_by(t, "2026-11-11", utc("2026-11-11T22:00:00"))) == 6
 
 
+def test_no_overnight_list_holds_an_entry_from_later_that_day(injuries):
+    late = 0
+    for day in sorted(set(injuries.day)):
+        limit = pd.Timestamp(f"{day}T{sources.OVERNIGHT}+00:00")
+        assert not (sources.standing(injuries, day).told_at > limit).any(), day
+        late += int((injuries.told_at[injuries.day == day] > limit).sum())
+    assert late > 50                                                   # the files as saved are full of them
+
+
 def test_the_columns_line_up(walked):
     model, _, rows = walked
     assert rows.base.shape[1] == len(BASE)
