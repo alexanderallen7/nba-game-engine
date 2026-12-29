@@ -34,6 +34,7 @@
   <p class="tip">{{ clock(g.tip) }}{% if g.neutral %}, neutral court{% endif %}{% if g.last and g.tipped %}, under way{% endif %}</p>
   {% if g.last %}
   {% set n, p, lead = g.last.n, float(g.last.p_home), leader(g.last, teams) %}
+  {% macro end(which) %}{{ home if float(g.last[which]) > 0 else away }} by {{ f("f.%s.%s"|format(n, which), "abs0") }}{% endmacro %}
   <div class="away"><span class="team">{{ away }}</span> <span class="chance{% if p < 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "other_pct") }}</span></div>
   {{ strip(p, "The ball sits on " ~ lead.p_team ~ "'s side of the court") }}
   <div class="home"><span class="team">{{ home }}</span> <span class="chance{% if p >= 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "pct") }}</span></div>
@@ -45,6 +46,7 @@
         {{ side(g.lineup.away, n, "away", away) }}
         {{ side(g.lineup.home, n, "home", home) }}
       </div>
+      <p class="aside">In {{ c("live.INSIDE") }}% of the simulated games the margin landed between {{ end("margin_low") }} and {{ end("margin_high") }}. In {{ c("live.INSIDE") }}% the total landed between {{ f("f.%s.total_low"|format(n), "0") }} and {{ f("f.%s.total_high"|format(n), "0") }} points. <a href="worth.html#game={{ g.game_id }}">Take a player out of this game</a></p>
       <div class="scroll">
       <table class="posted">
         <caption>Forecasts posted for this game</caption>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block about %}What the NBA Game Engine does and how to read its numbers, in one page.{% endblock %}
+{% block main %}
+<h1>The primer</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>The engine turns ratings of players into a forecast for each game, and posts it before tip so anyone can check it later. This page explains how it does that and how to read the numbers, with no math.</p>
+</div>
+
+<h2>How a forecast gets made</h2>
+<ol class="steps">
+  <li><strong>Rate the players.</strong> Part of a rating comes from a player's own stats. The rest comes from what happens to the score while he's on the court, given who else is out there.</li>
+  <li><strong>Guess the lineup.</strong> The overnight injury list says who's out. The engine gives everyone else a chance of playing and a number of minutes, and when somebody sits, his minutes go to teammates.</li>
+  <li><strong>Compare the teams.</strong> It adds up each side's ratings over those minutes, then looks at how each team has done this season, who's at home and who played yesterday.</li>
+  <li><strong>Play the game {{ c("simulate.GAMES") }} times.</strong> Some nights the shots fall and some nights they don't, so each run ends differently. If the home team wins six runs in ten, its win probability is six in ten.</li>
+  <li><strong>Post it, then grade it.</strong> The forecast goes up before tip and never changes. The next morning the result goes next to it.</li>
+</ol>
+
+<h2>How to read the numbers</h2>
+<dl class="terms">
+  <dt>Win probability</dt>
+  <dd>How often the team would win if the same game were played many times. A team at seven in ten should still lose three times in ten, so one upset doesn't mean the forecast was wrong. You need a lot of games to tell.</dd>
+  <dt>Expected margin and total</dt>
+  <dd>The average result over all the simulated games. Real games land all over the place around it. The typical miss on the margin is about {{ r("history.last.margin") }} points, and even the closing line misses by {{ r("history.line.margin") }}.</dd>
+  <dt>Player rating</dt>
+  <dd>Points per 100 possessions compared with an average player. A game has about that many possessions, so a rating of plus five is a player whose team would do five points better with him out there all night.</dd>
+  <dt>What he's worth</dt>
+  <dd>How much his team's expected margin drops when he sits. It depends on his minutes and on who replaces him, so for a star it's usually smaller than his rating.</dd>
+  <dt>95% range</dt>
+  <dd>How far a number could move by luck alone. When two ranges overlap a lot, treat the two as about the same.</dd>
+  <dt>Brier score</dt>
+  <dd>How a set of win probabilities gets graded. Take each miss, square it and average them, so being confident and wrong costs the most. Calling every game even scores {{ c("score.COIN", "2") }}, and lower is better.</dd>
+  <dt>Closing line</dt>
+  <dd>The last point spread before a game starts, after a lot of people with money at stake have weighed in. It's the best public forecast there is, so it's the yardstick here. <a href="line.html">The engine doesn't match it.</a></dd>
+</dl>
+
+<h2>What to do with it</h2>
+<p>See what the engine says about <a href="index.html">tonight's games</a>, or <a href="worth.html">sit a star</a> and watch the forecast move. If you want to know whether to believe any of it, start with <a href="record.html">the record</a>.</p>
+{% endblock %}

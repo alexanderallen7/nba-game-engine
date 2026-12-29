@@ -27,6 +27,7 @@
 </table>
 </div>
 {% endif %}
+{% if graded %}<p>Each forecast also gives a range meant to hold {{ c("live.INSIDE") }}% of results. The final margin has landed inside it {{ r("live.margin_inside") }} of the time and the total {{ r("live.total_inside") }}.</p>{% endif %}
 <p>A Brier score is the average squared miss of a win probability, and lower is better. Calling every game even scores {{ c("score.COIN", "2") }}. The misses are averages in points. A missed game is one that tipped before a forecast went up. It's counted here, left out of the score and never filled in.</p>
 
 <h2>Every game</h2>
@@ -60,4 +61,5 @@
 
 <h2>How you can check it</h2>
 <p>Each stored forecast carries a SHA-256 hash that covers its own numbers and the hash of the one before it. Changing an old forecast would break every hash after it, and GitHub keeps the time each batch arrived. The files are in <a href="{{ repo }}/tree/main/live">the live folder</a>.</p>
+<p>How these forecasts compare with the closing line is on <a href="line.html#live">its own page</a>.</p>
 {% endblock %}

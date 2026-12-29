@@ -1,58 +1,120 @@
 {% extends "base.html" %}
 {% block about %}How close forecasts from free public data get to the closing line on NBA games.{% endblock %}
-{% macro row(name, group, k, win=true) %}
-<tr><th scope="row">{{ name }}</th>{% if win %}<td class="num">{{ r(group ~ "." ~ k ~ ".auc") if has(group ~ "." ~ k ~ ".auc") else "" }}</td><td class="num">{{ r(group ~ "." ~ k ~ ".brier") if has(group ~ "." ~ k ~ ".brier") else "" }}</td>{% endif %}<td class="num">{{ r(group ~ "." ~ k ~ ".margin") }}</td></tr>
-{% endmacro %}
+{% macro cell(group, k, what) %}<td class="num">{{ r(group ~ "." ~ k ~ "." ~ what) if has(group ~ "." ~ k ~ "." ~ what) else "" }}</td>{% endmacro %}
+{% macro share(group, k) %}<td class="num">{% if k == "first" %}none{% elif k == "line" %}all{% elif has(group ~ "." ~ k ~ ".share") %}{{ r(group ~ "." ~ k ~ ".share") }}{% endif %}</td>{% endmacro %}
+{% macro gap(k, m) %}{{ r("where." ~ k ~ "." ~ m ~ ".gap") }}{% endmacro %}
 {% block main %}
 <h1>Against the closing line</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>The closing line is the sharpest public forecast of an NBA game, so I use it as the yardstick, and version 2 doesn't match it. On {{ r("history.moneyline.games") }} past games it covers {{ r("history.moneyline.share") }} of the distance from a simple Elo rating to the line, up from {{ r("history.moneyline.share_v1") }} for version 1.</p>
+  <p>The closing line is still the better forecast of an NBA game. On {{ r("history.games") }} past games the engine closes {{ r("history.last.share") }} of the distance from my first model to the line, and on {{ r("check.games") }} games from seasons I held back until it was finished, it closes {{ r("check.last.share") }}.</p>
 </div>
 
-<h2>Win probability</h2>
+<h2>How far each step gets</h2>
+<figure>
+  {{ key([("one", "Past seasons, 2009-10 to 2022-23"), ("two", "Held-back seasons, 2023-24 to 2025-26")]) }}
+  {{ chart.ladder }}
+  <figcaption class="source">Brier score, regular-season games. The bars are 95% ranges. "Told who was available" starts in 2013-14, when box scores began to say why a player sat. Box scores and play-by-play: SportsDataverse. Older lines: a public domain file on Kaggle.</figcaption>
+</figure>
+<p>A Brier score is the average squared miss of a win probability, and lower is better. The question I set before building anything was how much of the gap in Brier score between <a href="https://github.com/alexanderallen7/nba-winpred">my first model</a> and the closing line this one could close, and the goal was half.</p>
+<p>It got there on the past seasons, with a range of {{ r("history.last.share_low") }} to {{ r("history.last.share_high") }}. I also picked its settings on those seasons, so that number flatters it. On the held-back seasons it fell short, with a range of {{ r("check.last.share_low") }} to {{ r("check.last.share_high") }}.</p>
+
 <div class="scroll">
-<table class="compare">
-  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
+<table class="compare sets">
+  <thead>
+    <tr><th scope="col" rowspan="2">Forecast</th><th scope="colgroup" colspan="2">Past seasons</th><th scope="colgroup" colspan="2">Held-back seasons</th><th scope="colgroup" colspan="2">This season</th></tr>
+    <tr><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th></tr>
+  </thead>
   <tbody>
-  {{ row("Elo and rest", "history.moneyline", "elo") }}
-  {{ row("Version 2, from the last box score", "history.moneyline", "last") }}
-  {{ row("Version 2, told who actually played", "history.moneyline", "played") }}
-  {{ row("The closing line", "history.moneyline", "line") }}
+  {% for k, name in ladder %}
+  {% if k == "told" %}
+  <tr><th scope="row">Told that morning's injury list</th><td></td><td></td><td></td><td></td>{{ cell("season", "list", "brier") }}{{ share("season", "list") }}</tr>
+  {% endif %}
+  <tr{% if k == "last" %} class="ours"{% endif %}><th scope="row">{{ name }}</th>{% for g in ("history", "check", "season") %}{{ cell(g, k, "brier") }}{{ share(g, k) }}{% endfor %}</tr>
+  {% endfor %}
   </tbody>
 </table>
 </div>
-<p class="source">Regular-season games with a closing moneyline, 2009-10 to December 22, 2022. Each season is forecast by a model that saw only earlier seasons. Box scores: SportsDataverse. Lines: a public domain file on Kaggle.</p>
-<p>AUC is the chance that a home win had a higher forecast than a home loss, so higher is better. A Brier score is the average squared miss, so lower is better.</p>
-<p>The third row knows more than anyone does before tip. It's there to show what perfect news about who plays would be worth. There were no saved injury lists for those seasons, so the second row is the fair one.</p>
+<p class="source">{{ r("history.games") }} games from 2009-10 to December 22, 2022 against the moneyline, {{ r("check.games") }} from 2023-24 to 2025-26 against the point spread, and {{ r("season.games") }} from October 20 to December 27, 2026 against the spread. Each season is forecast by models that saw only earlier seasons. This season's were worked out afterward and aren't part of the record.</p>
+<p>The live forecasts work like the injury list row, and only this season has saved lists. Its share looks high, but {{ r("season.games") }} games can't pin it down. The range runs from {{ r("season.list.share_low") }} to {{ r("season.list.share_high") }}.</p>
 
-<h2>Total points</h2>
+<h2>What the line still knows</h2>
+<p>Player ratings did most of the work. On the past seasons, rating players from their box scores in place of team form closed {{ r("history.box.share") }}. Adding what happens while each one is on the court brought that to {{ r("history.ratings.share") }}, and better minutes took it to {{ r("history.last.share") }}.</p>
+<p>Most of what's left is news about who plays. On {{ r("told.games") }} games where the box score says who was available, the engine closes {{ r("told.last.share") }} working from each team's last game and {{ r("told.told.share") }} when it's told. Told who actually played, it gets to {{ r("told.played.share") }}. Nobody knows that before tip, so it's there to show what perfect news would be worth.</p>
+<figure>
+  {{ key([("one", "The engine, from each team's last box score"), ("two", "The engine, told who actually played")]) }}
+  {{ chart.where }}
+  <figcaption class="source">{{ r("history.games") }} regular-season games, 2009-10 to December 22, 2022. The bars are 95% ranges. A game can be in more than one row. Box scores: SportsDataverse. Lines: a public domain file on Kaggle.</figcaption>
+</figure>
+<ul>
+  <li><strong>Late in the season</strong> the engine falls furthest behind, by {{ gap("late", "last") }}. Told who played, that drops to {{ gap("late", "played") }}, so most of it is players sitting out.</li>
+  <li><strong>When a team played yesterday</strong> the gap is {{ gap("tired", "last") }}, and it nearly vanishes, to {{ gap("tired", "played") }}, once the engine knows who played.</li>
+  <li><strong>After a trade</strong> I expected trouble and didn't find it. The gap is {{ gap("trade", "last") }} when a team has just added a regular and {{ gap("no_trade", "last") }} when neither has.</li>
+  <li><strong>A team's first game</strong> has a range too wide to say anything. There are only {{ r("where.opening.games") }} of those.</li>
+</ul>
+
+<h2>Do the percentages hold up?</h2>
+<figure>
+  {{ chart.calibration }}
+  <figcaption class="source">The same past games in ten equal groups, sorted by forecast. The gray line is where a perfect forecast would sit. Box scores: SportsDataverse.</figcaption>
+</figure>
+<details class="plain">
+  <summary>The same numbers in a table</summary>
+  <table>
+    <thead><tr><th scope="col" class="num">Average forecast</th><th scope="col" class="num">Home team won</th></tr></thead>
+    <tbody>{% for row in drawn.calibration %}<tr><td class="num">{{ h("calibration.%d.1"|format(loop.index0), "pct") }}</td><td class="num">{{ h("calibration.%d.2"|format(loop.index0), "pct") }}</td></tr>{% endfor %}</tbody>
+  </table>
+</details>
+
+<h2>Other ways to score it</h2>
 <div class="scroll">
 <table class="compare">
-  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Miss on the total, points</th></tr></thead>
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Log loss</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
+  <tbody>
+  {% for k, name in ladder if has("history." ~ k ~ ".auc") %}
+  <tr{% if k == "last" %} class="ours"{% endif %}><th scope="row">{{ name }}</th>{{ cell("history", k, "log_loss") }}{{ cell("history", k, "auc") }}{{ cell("history", k, "margin") }}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="source">The past seasons again. Log loss punishes a confident miss harder than a Brier score does, and lower is better. AUC is the chance that a home win had a higher forecast than a home loss, so higher is better. My first model has no expected margin.</p>
+<div class="scroll">
+<table class="compare">
+  <thead><tr><th scope="col">Expected total</th><th scope="col" class="num">Miss on the total, points</th></tr></thead>
   <tbody>
   <tr><th scope="row">The league's recent average</th><td class="num">{{ r("total.level.miss") }}</td></tr>
-  <tr><th scope="row">Version 2, from the last box score</th><td class="num">{{ r("total.last.miss") }}</td></tr>
-  <tr><th scope="row">Version 2, told who actually played</th><td class="num">{{ r("total.played.miss") }}</td></tr>
+  <tr><th scope="row">Player ratings from box scores</th><td class="num">{{ r("total.box.miss") }}</td></tr>
+  <tr class="ours"><th scope="row">The engine</th><td class="num">{{ r("total.last.miss") }}</td></tr>
+  <tr><th scope="row">Told who actually played</th><td class="num">{{ r("total.played.miss") }}</td></tr>
   <tr><th scope="row">The closing total</th><td class="num">{{ r("total.line.miss") }}</td></tr>
   </tbody>
 </table>
 </div>
-<p class="source">{{ r("total.games") }} regular-season games with a closing total, 2009-10 to 2024-25.</p>
+<p class="source">{{ r("total.games") }} regular-season games with a closing total, 2009-10 to 2022-23.</p>
 
-<h2>This season, before the record began</h2>
+<h2 id="live">The live record so far</h2>
+{% if has("live.lined.engine.brier") %}
 <div class="scroll">
 <table class="compare">
-  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
   <tbody>
-  {{ row("Elo and rest", "season", "elo") }}
-  {{ row("Version 2, from the last box score", "season", "last") }}
-  {{ row("Version 2, that morning's injury list", "season", "list") }}
-  {{ row("Version 2, told who actually played", "season", "played") }}
-  {{ row("The point spread", "season", "line") }}
+  {% for k, name in (("first", "My first model"), ("elo", "Elo and rest"), ("engine", "The engine, last forecast before tip"), ("line", "The closing spread")) %}
+  <tr{% if k == "engine" %} class="ours"{% endif %}><th scope="row">{{ name }}</th>{{ cell("live.lined", k, "brier") }}{{ cell("live.lined", k, "margin") }}</tr>
+  {% endfor %}
   </tbody>
 </table>
 </div>
-<p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. These aren't part of the record.</p>
-<p>The live forecasts work like the third row. The morning list lowered the Brier score by {{ r("season.gain") }} against using the last box score, with a 95% range of {{ r("season.gain_low") }} to {{ r("season.gain_high") }}. That range includes zero, so I can't say yet that the list helps.</p>
+<p class="source">{{ r("live.lined.games") }} graded games with a closing spread. My first model and the spread are filled in the next day, so they aren't forecasts I posted.</p>
+{% if has("live.lined.share") %}
+<p>The live forecasts have closed {{ r("live.lined.share") }} of the gap so far, with a range of {{ r("live.lined.share_low") }} to {{ r("live.lined.share_high") }}.</p>
+{% else %}
+<p>That's too few games to rank them. I'll show the share of the gap once {{ c("record.ENOUGH") }} games are graded, and even then its range will be wide.</p>
+{% endif %}
+{% else %}
+<p>No graded games have a closing spread yet. The first scores go up the day after they're played.</p>
+{% endif %}
+
+<h2>How many ideas I tried</h2>
+<p>I tried {{ r("tried.count") }} changes on the past seasons and kept {{ r("tried.kept") }}. With that many, one or two would look good by luck, which is why the held-back seasons got a single look at the finished engine. <a href="{{ repo }}/blob/main/docs/tried.md">The full list</a> has every one, with its result.</p>
 {% endblock %}
+{% block scripts %}<script src="assets/chart.js"></script>{% endblock %}

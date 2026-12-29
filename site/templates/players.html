@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block about %}A rating for every NBA player with a regular part, with a range and how it has moved this season.{% endblock %}
+{% macro move(x) %}<tr><th scope="row">{{ x.name }} <span class="why">{{ x.team }}</span></th><td>{{ spark(x.path, 12) }}</td><td class="num">{{ p(x.id, "change", "plus1") }}</td><td class="num">{{ p(x.id, "net", "plus1") }}</td></tr>{% endmacro %}
+{% block main %}
+<h1>Players</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>A player's rating is how many points per 100 possessions his team gains with him in for an average player, judged by who was on the court when points were scored. The ranges are wide, so players a few points apart may well be equals.</p>
+</div>
+{% if rated.players %}
+<h2>Who has moved the most</h2>
+<div class="pair">
+  <table class="moved"><caption>Up since {{ long_date(rated.dates[0]) }}</caption>
+  <thead><tr><th scope="col">Player</th><th scope="col">By week</th><th scope="col" class="num">Change</th><th scope="col" class="num">Now</th></tr></thead>
+  <tbody>{% for x in movers[0] %}{{ move(x) }}{% endfor %}</tbody></table>
+  <table class="moved"><caption>Down since {{ long_date(rated.dates[0]) }}</caption>
+  <thead><tr><th scope="col">Player</th><th scope="col">By week</th><th scope="col" class="num">Change</th><th scope="col" class="num">Now</th></tr></thead>
+  <tbody>{% for x in movers[1] %}{{ move(x) }}{% endfor %}</tbody></table>
+</div>
+<p class="source">Points per 100 possessions. Every small chart has the same scale.</p>
+
+<h2>Everyone</h2>
+<form id="pick" class="choose" hidden onsubmit="return false">
+  <span class="field"><label for="find">Find</label> <input id="find" type="search" placeholder="Player's name" autocomplete="off"></span>
+  <span class="field"><label for="team">Team</label> <select id="team"><option value="">All teams</option>{% for t in rated.players|map(attribute="team")|unique|sort %}<option value="{{ t }}">{{ teams.get(t, t) }}</option>{% endfor %}</select></span>
+  <span class="field"><label for="order">Order by</label> <select id="order"><option value="net">Rating</option><option value="offense">Offense</option><option value="defense">Defense</option><option value="minutes">Minutes</option><option value="change">Change</option></select></span>
+</form>
+<div class="scroll">
+<table class="rank" id="rated">
+  <thead><tr><th scope="col">Player</th><th scope="col" class="num wide">Minutes</th><th scope="col" class="num wide">Offense</th><th scope="col" class="num wide">Defense</th><th scope="col" class="num">Rating</th><th scope="col" class="track"><div class="axis" data-axis>{% for t in net_axis.ticks %}<span style="left:{{ "%.1f"|format(100 * net_axis.at(t)) }}%">{{ t }}</span>{% endfor %}</div></th><th scope="col" class="line">Since {{ short_date(rated.dates[0]) }}</th></tr></thead>
+  <tbody>
+  {% for x in rated.players|sort(attribute="net", reverse=true) %}
+  <tr data-name="{{ x.name }}" data-team="{{ x.team }}" data-net="{{ x.net }}" data-offense="{{ x.offense }}" data-defense="{{ x.defense }}" data-minutes="{{ x.minutes }}" data-change="{{ "%.1f"|format(x.change) }}"><th scope="row">{{ x.name }} <span class="why">{{ x.team }}</span></th><td class="num wide">{{ p(x.id, "minutes", "0") }}</td><td class="num wide">{{ p(x.id, "offense", "plus1") }}</td><td class="num wide">{{ p(x.id, "defense", "plus1") }}</td><td class="num"><b>{{ p(x.id, "net", "plus1") }}</b></td><td class="track"><div class="plot">{% for t in net_axis.ticks %}<i style="left:{{ "%.1f"|format(100 * net_axis.at(t)) }}%"{% if t == 0 %} class="zero"{% endif %}></i>{% endfor %}<span class="lane">{{ bar(net_axis, x, "net") }}</span></div></td><td class="line">{{ spark(x.path, 12) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p id="none" hidden>Nobody here has that name. Players expected for under {{ c("live.RATED_MINUTES") }} minutes aren't rated on this page.</p>
+<p class="source">Points per 100 possessions, where zero is an average player and the bar is a 95% range. Everyone expected for {{ c("live.RATED_MINUTES") }} minutes or more is here, and a player who's hurt is listed with the minutes he'd get if he were back. Ratings run through {{ long_date(rated.results_through) }}. Box scores and play-by-play: SportsDataverse.</p>
+<p>A rating isn't the same as value in a game. That also depends on minutes and on who takes them when he sits, which is what <a href="worth.html">What's he worth?</a> works out. How the ratings are made is on <a href="methods.html#ratings">the methods page</a>.</p>
+{% else %}
+<p>The ratings go up with the first forecasts.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="assets/players.js"></script>
+<script src="assets/chart.js"></script>{% endblock %}

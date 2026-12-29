@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% block about %}How the NBA Game Engine rates players, sets lineups and posts its forecasts.{% endblock %}
+{% block about %}How the NBA Game Engine rates players, sets lineups, simulates games and posts its forecasts.{% endblock %}
 {% block main %}
 <h1>Methods</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>The model rates each player from his box scores, works out who should play and for how long, and puts that beside each team's record and rest. It was fit on {{ r("model.games") }} games from earlier seasons, and only three numbers in it were set on this one.</p>
+  <p>The engine rates every player, works out who should play and for how long, and plays each game {{ c("simulate.GAMES") }} times. It was fit on {{ r("model.games") }} games from earlier seasons, and only three numbers in it were set on this one.</p>
 </div>
+<p>New to this? <a href="primer.html">The primer</a> covers the same ground in a page, without the details.</p>
 
-<h2>Rating a player</h2>
-<p>I keep {{ c("v1.STAT_COUNT") }} box score stats for each player, per minute: points, shots, free throws, rebounds, assists, steals, blocks, turnovers, fouls and plus-minus. Recent games count more. Each one counts {{ c("book.DECAY", "3") }} as much as the next.</p>
-<p>A player with few minutes hasn't shown much, so everyone starts with {{ c("book.PRIOR_MINUTES") }} minutes of league-average play mixed in. Over a summer a player keeps {{ c("book.CARRY", "pct") }} of the weight of his history.</p>
+<h2 id="ratings">Rating a player</h2>
+<p>Each player gets two kinds of numbers.</p>
+<p><strong>From box scores.</strong> I keep {{ c("v1.STAT_COUNT") }} stats for each player, per minute: points, shots, free throws, rebounds, assists, steals, blocks, turnovers, fouls and plus-minus. Each game counts {{ c("book.DECAY", "3") }} as much as the one after it. Everyone starts with {{ c("book.PRIOR_MINUTES") }} minutes of league-average play mixed in, because a player with few minutes hasn't shown much. Over a summer a player keeps {{ c("book.CARRY", "pct") }} of the weight of his history.</p>
+<p><strong>From who was on the court.</strong> The play-by-play lists every substitution, so I can rebuild which ten players were on the floor for each stretch of a game. A regression then splits what happened to the score between the ten of them, on offense and on defense, in points per 100 possessions. It uses this season and the {{ c("oncourt.WINDOW") }} before it, and a stretch counts half as much after {{ c("oncourt.HALF_LIFE") }} days. A player starts from what his box scores say he should be worth, and it takes about {{ c("oncourt.PULL") }} possessions before what happened on the court counts as much as that starting point.</p>
+<p>I rebuilt {{ r("floor.kept") }} of {{ r("floor.games") }} games this way. In those, a player's rebuilt minutes are off from his box score by {{ r("floor.off") }} on average. The other games didn't match their box scores closely enough and are left out.</p>
+<p>Shooting luck is taken out of the on-court numbers first. A free throw counts as the shooter's own average up to that day and not as made or missed. A three counts halfway between the two.</p>
 
 <h2 id="lineups">Who plays, and how much</h2>
 <p>I consider everyone who played in a team's last {{ c("minutes.LOOK_BACK") }} games or was in its last box score, except players listed as out or suspended and players who have since played for another team.</p>
@@ -18,26 +22,33 @@
 <div class="scroll">
 <table class="compare">
   <caption>Expected minutes against what happened, this season before the record</caption>
-  <thead><tr><th scope="col">Minutes a team, out of {{ c("book.TEAM_MINUTES") }}</th><th scope="col" class="num">Version&nbsp;1</th><th scope="col" class="num">Version&nbsp;2</th></tr></thead>
+  <thead><tr><th scope="col">Minutes a team, out of {{ c("book.TEAM_MINUTES") }}</th><th scope="col" class="num">Simple average</th><th scope="col" class="num">The engine</th></tr></thead>
   <tbody>
   <tr><th scope="row">On the wrong player</th><td class="num">{{ r("minutes.season.list.v1.wrong") }}</td><td class="num">{{ r("minutes.season.list.v2.wrong") }}</td></tr>
   </tbody>
-  <thead><tr><th scope="col">Players who usually play {{ c("study.STAR") }} or more</th><th scope="col" class="num">Version&nbsp;1</th><th scope="col" class="num">Version&nbsp;2</th></tr></thead>
+  <thead><tr><th scope="col">Players who usually play {{ c("study.STAR") }} or more</th><th scope="col" class="num">Simple average</th><th scope="col" class="num">The engine</th></tr></thead>
   <tbody>
   <tr><th scope="row">Expected, in games they played</th><td class="num">{{ r("minutes.season.list.v1.star_said") }}</td><td class="num">{{ r("minutes.season.list.v2.star_said") }}</td></tr>
   <tr><th scope="row">Played</th><td class="num">{{ r("minutes.season.list.v1.star_got") }}</td><td class="num">{{ r("minutes.season.list.v2.star_got") }}</td></tr>
   </tbody>
 </table>
 </div>
-<p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. Box scores and injury lists: SportsDataverse.</p>
-<p>The three numbers above were set on these same games. As a check I set them on games through November 20 and tried them on the later ones, where version 2 put {{ r("listed.late.v2.wrong") }} minutes on the wrong player and version 1 put {{ r("listed.late.v1.wrong") }}. Day-to-day players were given a {{ r("listed.late.doubtful.said") }} chance on average and got in {{ r("listed.late.doubtful.got_in") }} of the time.</p>
-<p>Better minutes helped the forecasts a little. With lineups taken from the last box score, version 2's Brier score was {{ r("compare.settings.last.brier.gain") }} lower than version 1's on {{ r("compare.settings.last.games") }} past games, with a 95% range of {{ r("compare.settings.last.brier.low") }} to {{ r("compare.settings.last.brier.high") }}.</p>
-<p>This is version 2. Version 1 spread minutes over everyone who had played lately and gave stars too few, so I replaced it before the record began.</p>
-<p>The injury list is saved once a day, around 1:45 AM Eastern. News from later in the day isn't in it.</p>
+<p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. The simple average is a moving average of each player's minutes, which my first version used. Box scores and injury lists: SportsDataverse.</p>
+<p>The three numbers above were set on these same games. As a check I set them on games through November 20 and tried them on the later ones, where the engine put {{ r("listed.late.v2.wrong") }} minutes on the wrong player and the simple average put {{ r("listed.late.v1.wrong") }}. Day-to-day players were given a {{ r("listed.late.doubtful.said") }} chance on average and got in {{ r("listed.late.doubtful.got_in") }} of the time.</p>
 
-<h2>From players to a forecast</h2>
-<p>Each team's stats are added up over its expected minutes. The gap between the teams, their Elo ratings, their days of rest and any back-to-back go into two regressions, one for the win probability and one for the margin. On past games the two favored different teams {{ r("history.disagree") }} of the time, mostly in games near even.</p>
-<p>The total starts from the league's recent average and moves up or down with what the two lineups usually produce.</p>
+<h2>From players to an expected margin and total</h2>
+<p>Both kinds of ratings are added up over each team's expected minutes. The gap between the teams goes into a set of regressions with their Elo ratings, their days of rest and any back-to-back. One regression is fit on who won and another on the margin. The expected margin is halfway between what the two say, with {{ r("model.lean") }} points taken off the home team, because in recent seasons the forecasts leaned that far its way.</p>
+<p>The total starts from the league's recent average and moves with the two lineups and how fast each team plays. Earlier seasons count for less in all of this, by half every {{ c("v3.FADE") }} seasons.</p>
+
+<h2 id="simulator">Playing the game {{ c("simulate.GAMES") }} times</h2>
+<p>The win probability, the margin and the total all come from the same simulated games, so they can't disagree. Each one draws how many possessions there are and how well each team scores, up to two minutes left. The last two minutes, and any overtime, are copied from real games that stood at a similar score. That's where late fouling comes from, and it's why no simulated game ends tied.</p>
+<p>How far scores spread out is measured from the misses of earlier seasons. That covers bad shooting nights, ratings that are off and players who don't show up.</p>
+<figure>
+  {{ key([("bars", "Real games"), ("two", "Simulated games")]) }}
+  {{ chart.margins }}
+  <figcaption class="source">{{ r("simulator.settings.games") }} games from 2011-12 to 2022-23, playoffs included. One-point games come up a little short: {{ r("simulator.settings.one_got") }} of real games and {{ r("simulator.settings.one_said") }} of simulated ones. Box scores and play-by-play: SportsDataverse.</figcaption>
+</figure>
+<p>I also checked the chance of every margin and total within {{ c("study.REACH") }} points of the forecast against how often it happened. The largest gap was {{ r("simulator.settings.margin_worst") }} for margins and {{ r("simulator.settings.total_worst") }} for totals on the seasons I built it with. On the seasons I held back it was {{ r("simulator.check.margin_worst") }} and {{ r("simulator.check.total_worst") }}. I had set a limit of two points out of a hundred, so totals miss it there.</p>
 
 <h2>Rules for the record</h2>
 <ul>
@@ -45,12 +56,21 @@
   <li>When the numbers or the lineup change later in the day, a new forecast goes up next to the old one. The first and the last are both graded.</li>
   <li>If no forecast made it up in time, the game is marked missed and stays that way.</li>
   <li>If a game is postponed, its forecast is void and it starts over on the new date.</li>
-  <li>A new version of the model starts on the day I switch it on. Old forecasts keep the version that made them.</li>
+  <li>A new version of the engine starts on the day I switch it on. Old forecasts keep the version that made them.</li>
 </ul>
 <p>I wrote these down before the first forecast, along with how everything is scored. They're in <a href="{{ repo }}/blob/main/docs/plan.md">the plan</a>, which also lists each change since.</p>
 
+<h2>What it doesn't know</h2>
+<ul>
+  <li>The injury list is saved once a day, around 1:45 AM Eastern. News from later in the day isn't in it, and that's when a lot of it comes out.</li>
+  <li>It doesn't know why a team might rest people, who guards whom, or what a coach said.</li>
+  <li>A rookie or a player back from overseas starts out as a guess until he has played.</li>
+  <li>On-court ratings can't fully separate two players who are always out there together.</li>
+</ul>
+
 <h2>Where the data comes from</h2>
-<p>Box scores, the schedule and the daily injury list come from <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>, which collects them from ESPN and shares them under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I read {{ r("data.box_rows") }} player box score lines going back to 2007-08 and changed them only by adding them up. The older closing lines come from <a href="https://www.kaggle.com/datasets/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024">a public domain file on Kaggle</a>.</p>
+<p>Box scores, play-by-play, the schedule and the daily injury list come from <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>, which collects them from ESPN and shares them under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I read {{ r("data.box_rows") }} player box score lines and {{ r("floor.stints") }} stretches of play going back to 2007-08. I changed them by adding them up and by leaving out the games that didn't match. The point spreads for recent seasons are in the same play-by-play files, and older closing lines come from <a href="https://www.kaggle.com/datasets/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024">a public domain file on Kaggle</a>.</p>
 <p>I left out the league's own injury report, which would help because it comes out during the day. NBA.com's terms don't allow republishing it on another site.</p>
-<p>Every number on these pages is read from <a href="{{ repo }}/blob/main/RESULTS.md">the results file</a> or the stored forecasts, and the site won't build if one doesn't match.</p>
+<p>Every number on these pages is read from <a href="{{ repo }}/blob/main/RESULTS.md">the results file</a>, the stored forecasts or the day's ratings, and the site won't build if one doesn't match.</p>
 {% endblock %}
+{% block scripts %}<script src="assets/chart.js"></script>{% endblock %}

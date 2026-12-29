@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block about %}Take a player out of an NBA game and see what happens to the win probability and the margin.{% endblock %}
+{% block main %}
+<h1>What's he worth?</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>Sit a player and the forecast is worked out again on this page, with his minutes handed to his teammates. In {{ r("sitting.games") }} past games where a regular sat, the final margin moved {{ r("sitting.slope") }} points for each point the engine expected.</p>
+</div>
+
+<p id="no-games">{% if slate %}There are no games to show yet. They go up with the day's first forecasts.{% else %}The job that posts the games hasn't run yet.{% endif %}</p>
+<script type="application/json" id="teams">{{ teams|tojson }}</script>
+<section id="tool" class="tool" aria-label="Sit a player" hidden>
+  <div class="choose">
+    <label for="game">Game{% if game_day %} on {{ long_date(game_day) }}{% endif %}</label>
+    <select id="game"></select>
+    <button type="button" id="reset" hidden>Start over</button>
+  </div>
+  <div class="game">
+    <div class="away"><span class="team" id="away-name"></span> <span class="chance" id="away-p"></span></div>
+    <svg class="court" viewBox="0 0 94 16" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <rect class="floor" width="94" height="16"/>
+      <rect class="paint" x="0" y="0" width="19" height="16"/><rect class="paint" x="75" y="0" width="19" height="16"/>
+      <g class="lines">
+        <path d="M47 0V16M19 0V16M75 0V16"/>
+        <circle cx="47" cy="8" r="6"/>
+        <path d="M19 2A6 6 0 0 1 19 14M75 2A6 6 0 0 0 75 14"/>
+        <path d="M27.61 0A23.75 23.75 0 0 1 27.61 16M66.39 0A23.75 23.75 0 0 0 66.39 16"/>
+        <path d="M4 5V11M90 5V11"/>
+        <circle cx="5.25" cy="8" r=".75"/><circle cx="88.75" cy="8" r=".75"/>
+      </g>
+      <circle id="was" class="was" r="2.7"/>
+      <g id="ball">
+        <circle class="ball" r="2.7"/>
+        <path class="seams" d="M-2.7 0H2.7M0 -2.7V2.7M-1.9 -1.9A2.7 2.7 0 0 1 -1.9 1.9M1.9 -1.9A2.7 2.7 0 0 0 1.9 1.9"/>
+      </g>
+    </svg>
+    <div class="home"><span class="team" id="home-name"></span> <span class="chance" id="home-p"></span></div>
+    <p class="says" id="margin"></p>
+  </div>
+  <p id="says" class="verdict" aria-live="polite"></p>
+  <div class="sides">
+    {% for side in ("away", "home") %}
+    <div class="side">
+      <h3 id="{{ side }}-title"></h3>
+      <table class="minutes bench">
+        <thead><tr><th scope="col">Player</th><th scope="col" class="num">Minutes</th><th scope="col" class="num">Change</th><th scope="col"><span class="hide">Sit or play</span></th></tr></thead>
+        <tbody id="{{ side }}-players"></tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="source">Minutes are an average over the chance that a player gets in, so they include nights he doesn't play. A pale ring marks where the ball started. Somebody who hasn't played in his team's last ten games isn't listed. Injury list and box scores: SportsDataverse.</p>
+</section>
+<noscript><p>Sitting a player needs JavaScript. The table below doesn't.</p></noscript>
+
+<h2>Who's worth the most</h2>
+{% if rated.players %}
+<p>This is how many points a team's expected margin drops when the player sits, in a game that's close to even, after his teammates take his minutes. A star with a good backup is worth less here than his rating suggests.</p>
+<div class="scroll">
+<table class="rank">
+  <thead><tr><th scope="col">Player</th><th scope="col" class="num wide">Minutes</th><th scope="col" class="num">Points a game</th><th scope="col" class="num wide">95% range</th><th scope="col" class="track"><div class="axis" data-axis>{% for t in worth_axis.ticks %}<span style="left:{{ "%.1f"|format(100 * worth_axis.at(t)) }}%">{{ t }}</span>{% endfor %}</div></th></tr></thead>
+  <tbody>
+  {% for x in rated.players[:25] %}
+  <tr><th scope="row">{{ x.name }} <span class="why">{{ x.team }}{% if x.status %}, {{ "out" if x.status == "Out" else x.status|lower }}{% endif %}</span></th><td class="num wide">{{ p(x.id, "minutes", "0") }}</td><td class="num">{{ p(x.id, "worth") }}</td><td class="num wide">{{ p(x.id, "worth_low") }} to {{ p(x.id, "worth_high") }}</td><td class="track"><div class="plot">{% for t in worth_axis.ticks %}<i style="left:{{ "%.1f"|format(100 * worth_axis.at(t)) }}%"{% if t == 0 %} class="zero"{% endif %}></i>{% endfor %}<span class="lane">{{ bar(worth_axis, x, "worth") }}</span></div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="source">Points a game, from ratings through {{ long_date(rated.results_through) }}. A player who's hurt is measured as if he were back. The ranges cover how unsure the ratings are and not whether the minutes are right. Box scores and play-by-play: SportsDataverse.</p>
+{% else %}
+<p>The ratings go up with the first forecasts.</p>
+{% endif %}
+
+<h2>Does it hold up?</h2>
+<p>I went back to games since 2013-14 where a player who usually plays {{ c("study.REGULAR_MINUTES") }} or more minutes sat, and worked out what the engine would have said with him and without him. If it had the size right, the margin would move one point for each point it expected. The real answer was {{ r("sitting.slope") }}, with a 95% range of {{ r("sitting.low") }} to {{ r("sitting.high") }}.</p>
+{% if "sitting" in chart %}
+<figure>
+  {{ chart.sitting }}
+  <figcaption class="source">Each dot is an eighth of the {{ r("sitting.games") }} games, sorted by what the engine expected. The bars are 95% ranges, and the gray line is where a perfect answer would sit. Both changes are for the home team. Box scores: SportsDataverse.</figcaption>
+</figure>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="assets/worth.js"></script>
+<script src="assets/worth-page.js"></script>
+<script src="assets/chart.js"></script>{% endblock %}

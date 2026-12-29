@@ -48,7 +48,7 @@ def test_a_wrong_or_loose_number_stops_the_build(week, tmp_path, old, new):
     sitebuild.build(week, tmp_path / "out")
     html = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
     registry, facts = {**load_all(), **record.numbers(Ledger(week)).entries}, sitebuild.Facts(week)
-    sitebuild.check(html, "index.html", registry, facts)
+    assert sitebuild.check(html, "index.html", registry, facts) > 50
     with pytest.raises(sitebuild.SiteError):
         sitebuild.check(html.replace(old(html), new, 1), "index.html", registry, facts)
 
@@ -79,12 +79,12 @@ def test_the_committed_numbers_match_the_committed_record():
 
 def test_readme_numbers_come_from_the_registry():
     text, registry = (config.ROOT / "README.md").read_text(encoding="utf-8"), load_all()
-    marks = re.findall(r"<!--r:([\w.]+)-->(.*?)<!--/-->", text)
+    marks = re.findall(r"<!--([rc]):([\w.]+)-->(.*?)<!--/-->", text)
     assert len(marks) > 10
-    for key, said in marks:
-        assert registry[key]["text"] == said, key
-    left = re.sub(r"<!--r:.*?<!--/-->|```.*?```|\]\([^)]*\)|`[^`]*`|https?://\S+|\[alexanderallen7[^\]]*\]", " ", text, flags=re.DOTALL)
-    for pattern in (*sitebuild.ALLOWED, r"Python 3\.11"):
+    for kind, key, said in marks:
+        assert (registry[key]["text"] if kind == "r" else sitebuild.shown(sitebuild.setting(key), "0")) == said, key
+    left = re.sub(r"<!--[rc]:.*?<!--/-->|```.*?```|\]\([^)]*\)|`[^`]*`|https?://\S+|\[alexanderallen7[^\]]*\]", " ", text, flags=re.DOTALL)
+    for pattern in (*sitebuild.ALLOWED, r"Python 3\.11", r"(?m)^[1-4]\. "):
         left = re.sub(pattern, " ", left)
     assert not re.search(r"\d", left), re.search(r".{0,30}\d.{0,30}", left).group(0)
     assert not sitebuild.BANNED.search(left)
