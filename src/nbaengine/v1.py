@@ -145,7 +145,7 @@ def add_levels(games: pd.DataFrame, half_life: float) -> tuple[pd.DataFrame, Lev
     day = games.day.to_numpy()
     cut = np.r_[0, np.flatnonzero(day[1:] != day[:-1]) + 1, len(day)]
     before_ = np.full(seen.shape, np.nan)
-    for a, b in zip(cut[:-1], cut[1:]):
+    for a, b in itertools.pairwise(cut):
         if level.weight > 0:
             before_[a:b] = level.now()
         level.add(seen[a:b])
