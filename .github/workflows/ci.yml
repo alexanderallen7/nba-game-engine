@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}     # every push to main runs, so each one's record is checked
   cancel-in-progress: true
 
 jobs:
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0               # the ledger is compared with the commit before the push
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -32,9 +34,12 @@ jobs:
         run: pip install -e ".[dev]" -c constraints.txt
       - name: Tests
         run: python -m pytest
-      # Fails if any stored forecast was changed.
+      # Fails if any stored forecast was changed. The hashes catch a changed row. Comparing with the last push catches a
+      # file rewritten from some point on, hashes and all.
       - name: Check the ledger
-        run: python -m nbaengine verify
+        run: python -m nbaengine verify --since "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
       # Fails if a page shows a number that can't be traced.
       - name: Build the site
         run: python -m nbaengine site
@@ -57,5 +62,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # An older site never goes up over a newer one. The newer commit's own run puts its site up.
+      - name: See whether this is still the newest commit
+        id: newest
+        run: |
+          newest=$(git ls-remote "https://github.com/${{ github.repository }}.git" refs/heads/main | cut -f1)
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          [ "$newest" = "$MINE" ] || echo "main has moved on to $newest"
+        env:
+          MINE: ${{ github.sha }}
       - id: deployment
+        if: steps.newest.outputs.newest == github.sha
         uses: actions/deploy-pages@v4

@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      saved: ${{ steps.save.outputs.saved }}
+      commit: ${{ steps.save.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,16 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live results/live.json RESULTS.md
-          git commit -m "Forecasts and results, $(date -u '+%Y-%m-%d %H:%M') UTC"
-          for attempt in 1 2 3 4; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
-              echo "saved=yes" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+          bash .github/save.sh
       - name: Build the site
         run: python -m nbaengine site
       - uses: actions/upload-pages-artifact@v3
@@ -76,5 +67,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # An older site never goes up over a newer one. The newer commit's own run puts its site up.
+      - name: See whether this is still the newest commit
+        id: newest
+        run: |
+          newest=$(git ls-remote "https://github.com/${{ github.repository }}.git" refs/heads/main | cut -f1)
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          [ "$newest" = "$MINE" ] || echo "main has moved on to $newest"
+        env:
+          MINE: ${{ needs.forecast.outputs.commit }}
       - id: deployment
+        if: steps.newest.outputs.newest == needs.forecast.outputs.commit
         uses: actions/deploy-pages@v4
