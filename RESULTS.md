@@ -260,6 +260,16 @@ Players on the injury list, or missing without being on it.
 | `listed.unseen` | 0.30 | what the chance of getting in is multiplied by for players missing from the last box score and not on the injury list in two weeks | `study.run` |
 | `listed.unseen_rows` | 671 | cases it was set on this season, players missing from the last box score and not on the injury list in two weeks | `study.run` |
 
+## live
+
+The live record. The scheduled job recomputes these on every run.
+
+| Key | Shown as | What it is | From |
+|---|---|---|---|
+| `live.graded` | 0 | regular-season games graded | `record.numbers` |
+| `live.missed` | 0 | regular-season games with no forecast before tip | `record.numbers` |
+| `live.published` | 9 | forecasts published, later ones for the same game included | `record.numbers` |
+
 ## minutes
 
 How good each version's expected minutes are.

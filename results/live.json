@@ -1,0 +1,20 @@
+{
+ "live.graded": {
+  "note": "regular-season games graded",
+  "source": "record.numbers",
+  "text": "0",
+  "value": 0
+ },
+ "live.missed": {
+  "note": "regular-season games with no forecast before tip",
+  "source": "record.numbers",
+  "text": "0",
+  "value": 0
+ },
+ "live.published": {
+  "note": "forecasts published, later ones for the same game included",
+  "source": "record.numbers",
+  "text": "9",
+  "value": 9
+ }
+}

@@ -1,0 +1,2 @@
+run_at,run_id,commit,date,games,added,unchanged,too_late,list_day,results_through,results_missing,results_added,box_sha256,schedule_sha256,injuries_sha256,plays_sha256,note
+2026-12-29T06:30:32Z,52464839613,cd7d58049560,2026-12-29,9,9,0,0,2026-12-28,2026-12-27,4,0,647873515deb7da8,aefe92364ce7002b,d76f600f12287625,0538aec8b596fc12,

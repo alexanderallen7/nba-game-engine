@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-29",
+ "updated_at": "2026-12-29T06:30:32Z",
+ "games": [
+  {
+   "game_id": 401910211,
+   "tip": "2026-12-30T00:00:00Z",
+   "away": "CHI",
+   "home": "ATL",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910212,
+   "tip": "2026-12-30T00:00:00Z",
+   "away": "ORL",
+   "home": "CHA",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910213,
+   "tip": "2026-12-30T00:00:00Z",
+   "away": "LAC",
+   "home": "IND",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910214,
+   "tip": "2026-12-30T01:00:00Z",
+   "away": "MIA",
+   "home": "DAL",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910215,
+   "tip": "2026-12-30T01:00:00Z",
+   "away": "SA",
+   "home": "MEM",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910216,
+   "tip": "2026-12-30T01:00:00Z",
+   "away": "MIL",
+   "home": "OKC",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910217,
+   "tip": "2026-12-30T03:00:00Z",
+   "away": "BKN",
+   "home": "POR",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910218,
+   "tip": "2026-12-30T03:00:00Z",
+   "away": "PHI",
+   "home": "SAC",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910219,
+   "tip": "2026-12-30T03:30:00Z",
+   "away": "HOU",
+   "home": "LAL",
+   "off": false,
+   "neutral": false
+  }
+ ],
+ "next": {
+  "date": "2026-12-30",
+  "games": 6
+ },
+ "void": [],
+ "teams": {
+  "ATL": "Atlanta Hawks",
+  "BKN": "Brooklyn Nets",
+  "BOS": "Boston Celtics",
+  "CHA": "Charlotte Hornets",
+  "CHI": "Chicago Bulls",
+  "CLE": "Cleveland Cavaliers",
+  "DAL": "Dallas Mavericks",
+  "DEN": "Denver Nuggets",
+  "DET": "Detroit Pistons",
+  "GS": "Golden State Warriors",
+  "HOU": "Houston Rockets",
+  "IND": "Indiana Pacers",
+  "LAC": "LA Clippers",
+  "LAL": "Los Angeles Lakers",
+  "MEM": "Memphis Grizzlies",
+  "MIA": "Miami Heat",
+  "MIL": "Milwaukee Bucks",
+  "MIN": "Minnesota Timberwolves",
+  "NO": "New Orleans Pelicans",
+  "NY": "New York Knicks",
+  "OKC": "Oklahoma City Thunder",
+  "ORL": "Orlando Magic",
+  "PHI": "Philadelphia 76ers",
+  "PHX": "Phoenix Suns",
+  "POR": "Portland Trail Blazers",
+  "SA": "San Antonio Spurs",
+  "SAC": "Sacramento Kings",
+  "TOR": "Toronto Raptors",
+  "UTAH": "Utah Jazz",
+  "WSH": "Washington Wizards"
+ }
+}
