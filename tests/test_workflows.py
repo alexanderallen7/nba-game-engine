@@ -1,4 +1,5 @@
 """The schedule has to leave room for GitHub starting a job hours late."""
+import itertools
 import re
 from pathlib import Path
 
@@ -17,7 +18,7 @@ def starts() -> list[int]:
 
 def test_ten_runs_a_day_spread_out():
     s = starts()
-    assert len(s) == 10 and max(b - a for a, b in zip(s[1:], s[2:])) <= 180
+    assert len(s) == 10 and max(b - a for a, b in itertools.pairwise(s[1:])) <= 180
 
 
 def test_a_run_five_hours_late_still_beats_the_earliest_tip():

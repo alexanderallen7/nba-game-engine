@@ -51,6 +51,6 @@ def plays(frozen):
 def raw(tmp_path):
     folder = tmp_path / "raw"
     folder.mkdir()
-    for k in NAMES:
-        shutil.copy(FIXTURES / NAMES[k], folder / NAMES[k])
+    for name in NAMES.values():
+        shutil.copy(FIXTURES / name, folder / name)
     return folder

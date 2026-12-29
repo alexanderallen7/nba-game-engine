@@ -227,7 +227,7 @@ def quiet() -> None:
         os.environ[v] = "2"
 
 
-def walk(games: pd.DataFrame, side: np.ndarray, player: np.ndarray, rates: np.ndarray, stints: pd.DataFrame, books: dict[int, Book], seasons, workers: int = 3) -> tuple[np.ndarray, pd.DataFrame, dict[int, np.ndarray]]:
+def walk(games: pd.DataFrame, side: np.ndarray, player: np.ndarray, rates: np.ndarray, stints: pd.DataFrame, books: dict[int, Book], seasons, raw, workers: int = 3) -> tuple[np.ndarray, pd.DataFrame, dict[int, np.ndarray]]:
     """Offense and defense ratings for every row, the league's level and home edge each day, and the box score weights."""
     taught = lessons(games, side, player, rates, stints)
     info = games.set_index("game_id")[["day", "season"]].reindex(stints.game_id)
@@ -238,7 +238,7 @@ def walk(games: pd.DataFrame, side: np.ndarray, player: np.ndarray, rates: np.nd
     for y in seasons:
         k, r = (s_season >= y - WINDOW) & (s_season <= y), row_season == y
         weights[y] = weights_before(taught, y)
-        jobs.append(dict(season=y, book=books[y], stints=stints[k], s_day=s_day[k], s_season=s_season[k], player=player[r], row_day=row_day[r], weights=weights[y], box=config.RAW / f"player_box_{y}.parquet"))
+        jobs.append({"season": y, "book": books[y], "stints": stints[k], "s_day": s_day[k], "s_season": s_season[k], "player": player[r], "row_day": row_day[r], "weights": weights[y], "box": raw / f"player_box_{y}.parquet"})
     out, levels = np.full((len(side), 2), np.nan), []
     quiet()
     with ProcessPoolExecutor(workers) as pool:

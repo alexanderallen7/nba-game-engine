@@ -328,20 +328,20 @@ The simulated games against real ones.
 |---|---|---|---|
 | `simulator.check.games` | 3,944 | games played over by the simulator: 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.check.margin_inside` | 78% | how often the margin landed in the range that held 8 in 10 simulated games, 2023-24 to 2025-26, playoffs included | `study.run` |
-| `simulator.check.margin_worst` | 1.8% | largest gap between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15, 2023-24 to 2025-26, playoffs included | `study.run` |
+| `simulator.check.margin_worst` | 1.8 | largest gap, in percentage points, between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15, 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.check.one_got` | 4.1% | real games decided by one point, 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.check.one_said` | 3.4% | simulated games decided by one point, 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.check.ties` | 0 | simulated games that ended tied, 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.check.total_inside` | 79% | how often the total landed in the range that held 8 in 10 simulated games, 2023-24 to 2025-26, playoffs included | `study.run` |
-| `simulator.check.total_worst` | 2.9% | the same for totals within 15 points of the forecast, 2023-24 to 2025-26, playoffs included | `study.run` |
+| `simulator.check.total_worst` | 2.9 | the same for totals within 15 points of the forecast, 2023-24 to 2025-26, playoffs included | `study.run` |
 | `simulator.settings.games` | 15,196 | games played over by the simulator: 2011-12 to 2022-23, playoffs included | `study.run` |
 | `simulator.settings.margin_inside` | 80% | how often the margin landed in the range that held 8 in 10 simulated games, 2011-12 to 2022-23, playoffs included | `study.run` |
-| `simulator.settings.margin_worst` | 1.1% | largest gap between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15, 2011-12 to 2022-23, playoffs included | `study.run` |
+| `simulator.settings.margin_worst` | 1.1 | largest gap, in percentage points, between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15, 2011-12 to 2022-23, playoffs included | `study.run` |
 | `simulator.settings.one_got` | 4.0% | real games decided by one point, 2011-12 to 2022-23, playoffs included | `study.run` |
 | `simulator.settings.one_said` | 3.6% | simulated games decided by one point, 2011-12 to 2022-23, playoffs included | `study.run` |
 | `simulator.settings.ties` | 0 | simulated games that ended tied, 2011-12 to 2022-23, playoffs included | `study.run` |
 | `simulator.settings.total_inside` | 79% | how often the total landed in the range that held 8 in 10 simulated games, 2011-12 to 2022-23, playoffs included | `study.run` |
-| `simulator.settings.total_worst` | 1.4% | the same for totals within 15 points of the forecast, 2011-12 to 2022-23, playoffs included | `study.run` |
+| `simulator.settings.total_worst` | 1.4 | the same for totals within 15 points of the forecast, 2011-12 to 2022-23, playoffs included | `study.run` |
 
 ## sitting
 

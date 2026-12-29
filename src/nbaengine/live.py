@@ -286,7 +286,7 @@ def extra(what: str, do) -> list[str]:
     """Something the run can finish without. The forecasts are already stored, and a crash here would keep them from being saved."""
     try:
         do()
-    except Exception as e:                                             # whatever it is, the note says so and the next run tries again
+    except Exception as e:  # noqa: BLE001                             # whatever it is, the note says so and the next run tries again
         return [f"{what} didn't work ({type(e).__name__}: {str(e).splitlines()[0][:80] if str(e) else ''})"]
     return []
 

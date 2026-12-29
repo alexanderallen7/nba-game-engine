@@ -170,11 +170,11 @@ def judge_simulator(res: Results, span: str, games: pd.DataFrame, learned: dict,
     exact, got = v[:, 2 * n:2 * n + 20].mean(0), np.array([(np.abs(margin) == k).mean() for k in range(1, 21)])
     rest = v[:, 2 * n + 20:]
     res.add(f"simulator.{span}.games", len(d), fmt(len(d)), SRC, f"games played over by the simulator: {what}")
-    for key, value, text, note in (("margin_worst", np.abs(said_m - got_m).max(), 1, "largest gap between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15"),
+    for key, value, text, note in (("margin_worst", np.abs(said_m - got_m).max(), 1, "largest gap, in percentage points, between the simulated chance of winning by more than some number and how often it happened, for every number from -15 to 15"),
                                    ("total_worst", np.abs(said_t - got_t).max(), 1, "the same for totals within 15 points of the forecast"),
                                    ("margin_inside", ((margin >= rest[:, 4]) & (margin <= rest[:, 5])).mean(), 0, "how often the margin landed in the range that held 8 in 10 simulated games"),
                                    ("total_inside", ((total >= rest[:, 6]) & (total <= rest[:, 7])).mean(), 0, "how often the total landed in the range that held 8 in 10 simulated games")):
-        res.add(f"simulator.{span}.{key}", value, pct(value, text), SRC, f"{note}, {what}")
+        res.add(f"simulator.{span}.{key}", value, fmt(100 * value, text) if key.endswith("worst") else pct(value, text), SRC, f"{note}, {what}")
     res.add(f"simulator.{span}.ties", int(rest[:, 0].sum()), fmt(rest[:, 0].sum()), SRC, f"simulated games that ended tied, {what}")
     one = (exact[0], got[0])
     for key, value, note in (("one_said", one[0], "simulated"), ("one_got", one[1], "real")):
@@ -291,7 +291,7 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     season = np.repeat(games.season.to_numpy(), 2)
     stints, log, shapes, overtimes, careers = rebuilt(raw, seasons)
     key = key_of(code(oncourt), rows.side, rows.player, rows.rates, stints[floor.FIVE].to_numpy(), (stints.home_points + stints.home_luck).to_numpy(), (stints.away_points + stints.away_luck).to_numpy(), stints.home_poss.to_numpy(), stints.away_poss.to_numpy())
-    ratings, _, weights = cached("oncourt", key, lambda: oncourt.walk(games, rows.side, rows.player, rows.rates.astype(float), stints.drop(columns="season"), starts, seasons))
+    ratings, _, weights = cached("oncourt", key, lambda: oncourt.walk(games, rows.side, rows.player, rows.rates.astype(float), stints.drop(columns="season"), starts, seasons, raw))
     old_rows, rows = rows, rows._replace(rates=np.hstack([rows.rates, (ratings / 48).astype(np.float32)]))
 
     # ---- minutes, then each lineup's sums

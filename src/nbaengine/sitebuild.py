@@ -103,7 +103,7 @@ def setting(name: str):
 class Walker(HTMLParser):
     """Collect the text outside number spans, and each number span with its address."""
 
-    VOID = {"br", "img", "hr", "meta", "link", "input", "source", "col", "wbr"}
+    VOID = frozenset({"br", "img", "hr", "meta", "link", "input", "source", "col", "wbr"})
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
