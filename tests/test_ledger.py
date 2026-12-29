@@ -10,7 +10,7 @@ TIP = "2026-12-30T00:00:00Z"
 
 def made(p=".6000", game=1, tip=TIP, date="2026-12-29", version="1.0", star=36.0):
     return {"version": version, "model": "abc", "game_id": game, "date": date, "tip": tip, "away": "CHI", "home": "ATL", "p_home": p, "margin": "3.10", "total": "221.00", "p_home_elo": ".5500",
-            "margin_elo": "1.50", "lineup_from": "list", "list_day": date, "results_through": "2026-12-28", "results_missing": 0, "lineup": {"home": {"playing": [[1, "A", star]], "out": []}, "away": {"playing": [], "out": []}}}
+            "margin_elo": "1.50", "margin_low": "-14", "margin_high": "20", "total_low": "198", "total_high": "245", "lineup_from": "list", "list_day": date, "results_through": "2026-12-28", "results_missing": 0, "lineup": {"home": {"playing": [[1, "A", star]], "out": []}, "away": {"playing": [], "out": []}}}
 
 
 def final(game=1, date="2026-12-29", tip=TIP, home=110, away=100):

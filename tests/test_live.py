@@ -1,11 +1,12 @@
 import datetime as dt
+import json
 
 import numpy as np
 import pandas as pd
 import pytest
 from conftest import NAMES, utc
 
-from nbaengine import live, sources, v2
+from nbaengine import live, sources
 from nbaengine.ledger import Ledger
 
 
@@ -20,46 +21,51 @@ def before_tip(schedule, day):
     return s
 
 
-def test_the_live_job_matches_the_history_run(box, schedule, injuries, history):
+def test_the_live_job_matches_the_history_run(box, schedule, injuries, plays, frozen, history):
     """Every game of the sample, forecast the live way, against what the season-by-season history run said."""
     seen = 0
     for day, games in history.groupby("day"):
         day = str(day)[:10]
-        made, late, *_ = live.work_out(day, morning(day), box, before_tip(schedule, day), injuries, *v2.load_model())
-        got = pd.DataFrame(made).set_index("game_id")
-        assert late == 0 and set(games.game_id) == set(got.index)
+        w = live.work_out(day, morning(day), box, before_tip(schedule, day), injuries, plays, frozen, players=False)
+        got = pd.DataFrame(w.made).set_index("game_id")
+        assert w.late == 0 and set(games.game_id) == set(got.index)
         for g in games.itertuples():
             f = got.loc[g.game_id]
-            for col, want in (("p_home", g.p_list), ("margin", g.m_list), ("total", g.t_list), ("p_home_elo", g.p_elo), ("margin_elo", g.m_elo)):
-                assert abs(float(f[col]) - want) <= (.00006 if col.startswith("p_") else .0051), (g.game_id, col)
+            # History reads the win probability off a grid of simulated games, so it can differ by the luck of the draw.
+            for col, want, most in (("p_home", g.p_list, .005), ("margin", g.m_list, .0051), ("total", g.t_list, .0051), ("p_home_elo", g.p_elo, .00006), ("margin_elo", g.m_elo, .0051)):
+                assert abs(float(f[col]) - want) <= most, (g.game_id, col)
             seen += 1
     assert seen > 100
 
 
-def test_the_days_own_box_scores_change_nothing(box, schedule, injuries):
+def test_the_days_own_results_change_nothing(box, schedule, injuries, plays, frozen):
     day = "2026-11-06"
-    a, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
+    work = lambda b, p: live.work_out(day, morning(day), b, schedule, injuries, p, frozen)
+    a = work(box, plays)
     wrong = box.copy()
     late = (wrong.day >= day).to_numpy()
     wrong.loc[late, sources.STATS] = 50.0
-    b, *_ = live.work_out(day, morning(day), wrong, schedule, injuries, *v2.load_model())
-    c, *_ = live.work_out(day, morning(day), box[box.day < day], schedule, injuries, *v2.load_model())
-    assert a == b == c and len(a) > 3
+    stints, shapes = plays[0].copy(), plays[2].copy()
+    late = stints.game_id.isin(box.game_id[box.day >= day])
+    stints.loc[late, ["home_points", "away_luck"]] = 99
+    shapes.loc[shapes.game_id.isin(box.game_id[box.day >= day]), "poss"] = 200
+    b = work(wrong, (stints, plays[1], shapes, *plays[3:]))
+    c = work(box[box.day < day], (plays[0][~late], *plays[1:]))
+    assert a.made == b.made == c.made and a.players == b.players == c.players and a.games == b.games and len(a.made) > 3
 
 
-def test_every_lineup_adds_up(box, schedule, injuries):
-    made, *_ = live.work_out("2026-11-05", morning("2026-11-05"), box, schedule, injuries, *v2.load_model())
-    for f in made:
+def test_every_lineup_adds_up(box, schedule, injuries, plays, frozen):
+    for f in live.work_out("2026-11-05", morning("2026-11-05"), box, schedule, injuries, plays, frozen, players=False).made:
         for side in f["lineup"].values():
             minutes = [m for _, _, m, _ in side["playing"]]
             assert len(minutes) >= 5 and abs(sum(minutes) - 240) < 1 and minutes == sorted(minutes, reverse=True)
             assert not {n for _, n, *_ in side["playing"]} & {n for n, _ in side["out"]}
 
 
-def test_players_listed_out_are_not_in_the_lineup(box, schedule, injuries):
+def test_players_listed_out_are_not_in_the_lineup(box, schedule, injuries, plays, frozen):
     day = "2026-11-05"
     out = sources.out_lists(injuries)[day]
-    with_list, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
+    with_list = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     playing = {p for f in with_list for side in f["lineup"].values() for p, *_ in side["playing"]}
     assert out and not playing & out
 
@@ -147,7 +153,34 @@ def test_a_missing_injury_file_falls_back_to_the_last_lineup(raw, tmp_path, box)
     assert {p for p, *_ in book.lineups[f["lineup"]]["home"]["playing"]} == set(last.athlete_id) > set(last[last.minutes > 0].athlete_id)
 
 
-def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injuries):
+def test_without_play_by_play_only_games_with_no_forecast_get_one(raw, tmp_path):
+    folder, late = tmp_path / "live", utc("2026-11-11T23:35:00")
+    (raw / NAMES["plays"]).rename(raw / "away")
+    first = live.run(utc("2026-11-11T07:20:00"), raw, folder)
+    assert first["added"] == first["games"] > 0 and "no play-by-play" in first["note"] and not (folder / "players.json").exists()
+    (raw / "away").rename(raw / NAMES["plays"])
+    second = live.run(utc("2026-11-11T12:20:00"), raw, folder)
+    assert second["added"] == first["games"] and (folder / "players.json").exists()
+    (raw / NAMES["plays"]).unlink()
+    assert live.run(late, raw, folder)["added"] == 0
+
+
+def test_a_games_ranges_hold_its_forecast(raw, tmp_path):
+    live.run(utc("2026-11-11T07:20:00"), raw, tmp_path / "live")
+    for f in Ledger(tmp_path / "live").forecasts:
+        assert float(f["margin_low"]) < float(f["margin"]) < float(f["margin_high"]) and float(f["total_low"]) < float(f["total"]) < float(f["total_high"])
+        assert (float(f["p_home"]) > .5) == (float(f["margin"]) > 0) or abs(float(f["margin"])) < .3
+
+
+def test_a_game_under_way_keeps_its_numbers_for_the_player_page(raw, tmp_path):
+    folder = tmp_path / "live"
+    live.run(utc("2026-11-11T12:20:00"), raw, folder)
+    before = json.loads((folder / "tonight.json").read_text(encoding="utf-8"))
+    live.run(utc("2026-11-12T04:00:00"), raw, folder)                  # 11 at night, every game has started
+    assert json.loads((folder / "tonight.json").read_text(encoding="utf-8"))["games"] == before["games"] != []
+
+
+def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injuries, plays, frozen):
     """At seven in the morning last night's box scores haven't arrived, and the teams still played."""
     day = "2026-11-05"
     played = schedule[schedule.day == "2026-11-04"]
@@ -156,7 +189,7 @@ def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injurie
     on_back_to_back = [g for g in tonight.itertuples() if {g.home_id, g.away_id} & tired]
     assert on_back_to_back
     early = box[box.day < "2026-11-04"]
-    made, _, _, waiting, state = live.work_out(day, morning(day), early, schedule, injuries, *v2.load_model())
+    made, _, _, waiting, state, *_ = live.work_out(day, morning(day), early, schedule, injuries, plays, frozen, players=False)
     assert waiting == len(played) and state.results_through < "2026-11-04"
     rest = live.last_played(schedule, day)
     g = on_back_to_back[0]

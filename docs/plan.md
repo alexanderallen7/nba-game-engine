@@ -284,6 +284,7 @@ If a result looks too good, I assume it saw the future and look for that first.
 | Dec 28, 2026 | Rough model | Section 2's tables |
 | Dec 28, 2026 | Version 1 | The same measures with All-Star games left out, and the average miss on totals through 2024-25 |
 | Dec 28, 2026 | Version 2 | Brier score and margin miss against version 1, with the guess and the told lineups |
+| Dec 28, 2026 | Version 3 | Everything named "check" in [RESULTS.md](../RESULTS.md): every step against the line, the simulator, and version 3 against version 1. The games where a regular sat (2013-14 to 2025-26) take in these seasons too |
 
 ## 11. Amendments
 

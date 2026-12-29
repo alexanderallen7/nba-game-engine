@@ -19,8 +19,10 @@ def main() -> None:
     p.add_argument("--folder", type=Path, default=config.LIVE)
     p.add_argument("--out", type=Path, default=config.OUT)
     sub.add_parser("verify", help="check every stored forecast against its hash")
-    p = sub.add_parser("study", help="the history run. Needs the full downloads and the file of older closing lines")
-    p.add_argument("--odds", type=Path, required=True)
+    p = sub.add_parser("study", help="the history run. Needs the full downloads, the file of older closing lines and my first model's stored forecasts")
+    p.add_argument("--odds", type=Path, required=True, help="the CSV of older closing lines")
+    p.add_argument("--first", type=Path, required=True, help="the data folder of nba-winpred")
+    p.add_argument("--look", action="store_true", help="score the check seasons too. Each look is logged in the plan")
     a = ap.parse_args()
 
     if a.what == "live":
@@ -41,7 +43,7 @@ def main() -> None:
         print(f"{len(book.forecasts)} forecasts match their hashes")
     else:
         from . import study
-        study.run(a.odds)
+        study.run(a.odds, a.first, look=a.look)
 
 
 if __name__ == "__main__":

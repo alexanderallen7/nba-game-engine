@@ -1,15 +1,12 @@
-"""Version 2: version 1 with a minutes model.
+"""Who might play in each game, and each lineup's summed stats. Version 2 added this, and version 3 still uses it.
 
 `gather` walks through the games a day at a time and writes down everyone who might play, with what was known about him.
-`lineups` turns that into each team's summed stats for one kind of lineup. The game models are version 1's.
+`lineup` picks one kind of lineup out of that, and `summed` adds up its stats over the expected minutes.
 """
 from __future__ import annotations
 
 import copy
-import hashlib
 import itertools
-import json
-from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
@@ -17,14 +14,12 @@ import pandas as pd
 
 from . import config, v1
 from .book import ELO_START, PRIOR, PRIOR_MINUTES, TEAM_MINUTES, Book, games_in, share_minutes
-from .minutes import BASE, SAVED, TEAM_ROW, Habits, expect, fit, inputs, settle, team_row
+from .minutes import BASE, TEAM_ROW, Habits, expect, fit, inputs, settle, team_row
 from .sources import DOUBTFUL, OUT_STATUSES, STATS, News
 
-VERSION = "2.0"
 SURE = 0.98
 TOLD_FROM = 2013                                 # the first season whose files say why a player sat
 KINDS = ("last", "told", "played", "list")
-FORECASTS = {**v1.FORECASTS, "told": (v1.TEAM + v1.diff("played"), v1.TEAM + v1.diff("told"))}
 GAMES = ["game_id", "season", "day", "season_type", "home_id", "away_id", "home", "away", "home_score", "away_score", "list_day", *v1.TEAM]
 
 
@@ -173,15 +168,6 @@ def fill(base: np.ndarray, new: np.ndarray, a: Lineup) -> np.ndarray:
     return out
 
 
-def with_sums(games: pd.DataFrame, sums: dict[str, np.ndarray]) -> pd.DataFrame:
-    new = {}
-    for kind, v in sums.items():
-        h, a = v[0::2], v[1::2]
-        new.update({c: h[:, i] - a[:, i] for i, c in enumerate(v1.diff(kind))})
-        new.update({c: h[:, i] + a[:, i] for i, c in enumerate(v1.both(kind))})
-    return pd.concat([games, pd.DataFrame(new, index=games.index)], axis=1)
-
-
 def walk_minutes(games: pd.DataFrame, rows: Rows, seasons, kinds=("last", "told", "played")) -> tuple[dict[str, np.ndarray], dict[str, tuple]]:
     """Expected minutes for each season from models fit on the seasons before it, or from usual minutes when there is no
     season before it. Returns each kind's sums and the expected minutes themselves."""
@@ -222,31 +208,3 @@ def old_minutes(rows: Rows, kind: str) -> tuple[Lineup, np.ndarray]:
     usual = rows.base[at, 0].astype(float)
     cut = np.flatnonzero(np.diff(side)) + 1
     return a, np.concatenate([share_minutes(u) for u in np.split(usual, cut)]) if len(at) else usual
-
-
-# ------------------------------------------------------------------------------------------- the frozen model
-def freeze(games: pd.DataFrame, rows: Rows, listed: dict, told: dict, season: int = config.SEASON) -> dict:
-    """Version 1's game models on the new sums, and the three minutes models, all fit on the seasons before this one."""
-    before = np.repeat(games.season.to_numpy(), 2)[rows.side] < season
-    fits = {"told": told}
-    for kind in ("last", "played"):
-        a = lineup(rows, kind, before)
-        fits[kind] = fit(a.x, rows.minutes[a.at])
-    return {**v1.freeze(games, season=season), "version": VERSION, "minutes": fits, "listed": listed}
-
-
-def save_model(model: dict, book: Book, habits: Habits, folder: Path = config.MODELS) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
-    start = {"elo": {str(k): v for k, v in sorted(book.elo.items())}, "last_day": {str(k): str(v) for k, v in sorted(book.last_day.items())}}
-    (folder / f"v{model['version']}_{model['season']}.json").write_text(json.dumps({**model, "start": start}, indent=1) + "\n", encoding="utf-8", newline="\n")
-    players = habits.save().rename(columns={c: f"habit_{c}" for c in SAVED}).merge(book.save_players(), on="athlete_id", how="left")
-    players.to_parquet(folder / f"v{model['version']}_{model['season']}_players.parquet", index=False)
-
-
-def load_model(folder: Path = config.MODELS, version: str = VERSION, season: int = config.SEASON) -> tuple[dict, Book, Habits]:
-    """The frozen model, with the ratings and habits as they stood after the last game of the season before."""
-    files = folder / f"v{version}_{season}.json", folder / f"v{version}_{season}_players.parquet"
-    model, players = json.loads(files[0].read_text(encoding="utf-8")), pd.read_parquet(files[1])
-    model["sha256"] = hashlib.sha256(files[0].read_text(encoding="utf-8").encode() + files[1].read_bytes()).hexdigest()
-    rated = players[players.weight.notna()].reset_index(drop=True)
-    return model, Book.from_saved(rated, model["start"]["elo"], model["start"]["last_day"], season - 1), Habits.from_saved(players.rename(columns={f"habit_{c}": c for c in SAVED}))

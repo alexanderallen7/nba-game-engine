@@ -15,7 +15,7 @@ from . import config, floor, oncourt, sources, v2, v3, worth
 from . import simulate as sim
 from .book import ELO_START, PRIOR, RECENT, TEAM_MINUTES, Book, games_in
 from .ledger import CUTOFF, Ledger, stamp
-from .minutes import Habits
+from .minutes import Habits, expect
 
 FORECAST_TYPES = (config.REGULAR, config.PLAYOFF, config.PLAY_IN)
 SHOWN_MINUTES = 3                                # the page leaves out players expected for less
@@ -53,7 +53,7 @@ def state_on(day: str, box: pd.DataFrame, plays: tuple | None, model: dict) -> S
     start = copy.deepcopy(book)
     games, rows, book, habits = v2.gather([box], None, book, habits)
     a = v2.lineup(rows, "played")
-    sums = v2.summed(rows, a, rows.minutes[a.at], 2 * len(games)) if len(games) else np.empty((0, len(sources.STATS)))
+    sums = v2.summed(rows, a, expect(model["minutes"]["played"], a.x, a.side)[1], 2 * len(games)) if len(games) else np.empty((0, len(sources.STATS)))
     level, pace = v3.v1.Level(v3.v1.HALF_LIFE, model["level"]["weight"], np.array(model["level"]["sums"])), v3.Pace.from_saved(model["pace"])
     for i, j in v3.by_day(games) if len(games) else ():
         level.add(np.column_stack([games.total.to_numpy(float)[i:j], sums[2 * i:2 * j:2] + sums[2 * i + 1:2 * j:2]]))
@@ -152,7 +152,7 @@ def side_data(state: State, team: worth.Team, lineup: dict) -> dict:
     why = {name: reason for name, reason in lineup["out"]}
     names = [state.names.get(int(p), str(p)) for p in team.players]
     return {"fit": team.fit, "about": tidy(team.about, 4), "players": [
-        {"id": int(p), "name": n, "in": bool(on), "times": round(float(t), 4), "out": "" if on else why.get(n, "Not in the lineup"), "base": tidy(b, 4), "rates": [float(f"{x:.6g}") for x in r]}
+        {"id": int(p), "name": n, "in": bool(on), "times": round(float(t), 4), "out": "" if on else why.get(n, "Not in the lineup"), "base": tidy(b, 3), "rates": [float(f"{x:.5g}") for x in r]}
         for p, n, on, t, b, r in zip(team.players, names, team.playing, team.times, team.base, team.rates)]}
 
 

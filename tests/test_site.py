@@ -15,7 +15,7 @@ def week(tmp_path_factory):
     """Four days of the sample season run the way the job runs, with one day where every run came too late."""
     from conftest import FIXTURES
     raw, folder = tmp_path_factory.mktemp("raw"), tmp_path_factory.mktemp("week") / "live"
-    for k in ("box", "schedule", "injuries"):
+    for k in NAMES:
         shutil.copy(FIXTURES / NAMES[k], raw / NAMES[k])
     for t in ("2026-11-08T08:00", "2026-11-08T18:00", "2026-11-09T08:00", "2026-11-10T08:00", "2026-11-12T04:45", "2026-11-12T13:00"):
         live.run(utc(t + ":00"), raw, folder)

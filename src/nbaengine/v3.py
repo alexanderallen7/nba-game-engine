@@ -324,7 +324,7 @@ def freeze(games: pd.DataFrame, rows: v2.Rows, learned: dict, told: dict, listed
 FILES = ("{}.json", "{}_players.parquet", "{}_stints.parquet", "{}_endings.parquet")
 KEPT = ["day", "season", "home_points", "away_points", "home_poss", "away_poss", *FIVE]
 LUCK = ["home_luck", "away_luck"]
-SHOT = {FREE: "free_throws", THREE: "threes"}
+SHOT = {FREE: "career_free_throws", THREE: "career_threes"}
 
 
 def paths(folder: Path, version: str = VERSION, season: int = config.SEASON) -> list[Path]:

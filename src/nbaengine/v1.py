@@ -1,15 +1,11 @@
-"""Version 1: box score ratings, Elo and rest.
+"""Version 1: box score ratings, Elo and rest. It never went live, and it's kept as a step in the comparison with the line.
 
 `replay` walks through history and writes down what was known before each game. `walk` forecasts each season with a
-model fit on the seasons before it. `freeze` fits the model the live job uses and saves it with the ratings as they
-stood when this season began.
+model fit on the seasons before it.
 """
 from __future__ import annotations
 
-import hashlib
 import itertools
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -22,7 +18,6 @@ KINDS = ("played", "last", "list")
 TEAM = ["elo", "rest_h", "rest_a", "b2b_h", "b2b_a"]
 WIN_C, RIDGE = 0.05, 300.0
 STAT_COUNT = len(STATS)
-VERSION = "1.0"
 
 
 def diff(kind: str) -> list[str]:
@@ -175,29 +170,3 @@ def walk_total(games: pd.DataFrame, seasons=range(config.FIRST_SCORED, config.SE
         for name, (learn, use) in {"last": ("last", "last"), "played": ("played", "played"), "list": ("played", "list")}.items():
             games.loc[test, f"t_{name}"] = games.loc[test, "level"] + apply(fits[learn], games.loc[test, total_inputs(use)].to_numpy(float), "margin")
     return games
-
-
-# ------------------------------------------------------------------------------------------- the frozen model
-def freeze(games: pd.DataFrame, half_life: int = HALF_LIFE, season: int = config.SEASON) -> dict:
-    """The model for a season, fit on every season before it, along with the league's recent averages at its start."""
-    train = games[(games.season < season) & (games.season > config.FIRST_SEASON)]
-    earlier, level = add_levels(games[games.season < season], half_life)
-    earlier = earlier[earlier.season > config.FIRST_SEASON]
-    return {"version": VERSION, "season": season, "fit_on": [int(train.season.min()), int(train.season.max())], "games": len(train), "half_life": half_life,
-            "elo": fit_one(train, TEAM), **{k: {**fit_one(train, TEAM + diff(k)), "total": fit_total(earlier, k)} for k in ("last", "played")},
-            "level": {"weight": level.weight, "sums": list(level.sums)}}
-
-
-def save_model(model: dict, book: Book, folder: Path = config.MODELS) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
-    start = {"elo": {str(k): v for k, v in sorted(book.elo.items())}, "last_day": {str(k): str(v) for k, v in sorted(book.last_day.items())}}
-    (folder / f"v{model['version']}_{model['season']}.json").write_text(json.dumps({**model, "start": start}, indent=1) + "\n", encoding="utf-8", newline="\n")
-    book.save_players().to_parquet(folder / f"v{model['version']}_{model['season']}_players.parquet", index=False)
-
-
-def load_model(folder: Path = config.MODELS, version: str = VERSION, season: int = config.SEASON) -> tuple[dict, Book]:
-    """The frozen model, and the ratings as they stood after the last game of the season before."""
-    files = folder / f"v{version}_{season}.json", folder / f"v{version}_{season}_players.parquet"
-    model, players = json.loads(files[0].read_text(encoding="utf-8")), pd.read_parquet(files[1])
-    model["sha256"] = hashlib.sha256(files[0].read_text(encoding="utf-8").encode() + files[1].read_bytes()).hexdigest()
-    return model, Book.from_saved(players, model["start"]["elo"], model["start"]["last_day"], season - 1)

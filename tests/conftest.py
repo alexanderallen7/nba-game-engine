@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from nbaengine import config, sources, v2
+from nbaengine import config, floor, sources, v3
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NAMES = {k: Path(v).name for k, v in sources.files(config.SEASON).items()}
@@ -35,16 +35,22 @@ def history():
     return pd.read_csv(FIXTURES / "from_history.csv", parse_dates=["day"])
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def frozen():
-    """A fresh copy each time, because the live job moves the ratings on."""
-    return v2.load_model()
+    """The committed model. The live job takes copies of the parts that move."""
+    return v3.load_model()
+
+
+@pytest.fixture(scope="session")
+def plays(frozen):
+    """What the sample's play-by-play gives: stints, how each rebuild went, how each game went, overtimes, shooters' tries."""
+    return floor.season(config.SEASON, FIXTURES, frozen["career"])
 
 
 @pytest.fixture
 def raw(tmp_path):
     folder = tmp_path / "raw"
     folder.mkdir()
-    for k in ("box", "schedule", "injuries"):
+    for k in NAMES:
         shutil.copy(FIXTURES / NAMES[k], folder / NAMES[k])
     return folder

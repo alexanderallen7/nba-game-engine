@@ -12,9 +12,25 @@ from pathlib import Path
 
 from . import config
 
-ABOUT = {"history": "forecasts made season by season, on games with a closing line", "season": "this season before the live record began",
-         "live": "the live record. The scheduled job recomputes these on every run", "total": "expected totals", "minutes": "how good each version's expected minutes are", "compare": "version 2 against version 1 on the same games", "listed": "players on the injury list, or missing without being on it", "model": "what the frozen model was fit on",
-         "data": "what was read"}
+ABOUT = {
+    "history": "every step from my first model to the line, on past games with a closing moneyline. Each season was forecast by models that saw only earlier seasons",
+    "told": "the same measures on the later part of history, where the box scores say who was available",
+    "check": "the same measures on three seasons held back until the model was fixed. The line is the point spread",
+    "season": "the same measures on this season, worked out before the live record began",
+    "live": "the live record. The scheduled job recomputes these on every run",
+    "total": "expected totals, on past games with a closing total",
+    "minutes": "how good each version's expected minutes are",
+    "compare": "one version against another on the same games. A gain above zero means the second one was better",
+    "where": "how far the forecasts were from the line in different kinds of games. The gap is in Brier score, and above zero means the line was better",
+    "simulator": "the simulated games against real ones",
+    "sitting": "games where a regular sat out",
+    "listed": "players on the injury list, or missing without being on it",
+    "floor": "working out who was on the court from the play-by-play",
+    "tried": "how many ideas were tried and kept",
+    "first": "my first model, rebuilt on this project's files, against its own stored forecasts",
+    "model": "what the frozen model was fit on",
+    "data": "what was read",
+}
 
 
 def clean(value: float, digits: int) -> float:

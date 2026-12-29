@@ -3,17 +3,16 @@ import pandas as pd
 import pytest
 from test_live import morning
 
-from nbaengine import live, sources, v2
+from nbaengine import live, sources, v2, v3
 from nbaengine.minutes import BASE
 from nbaengine.sources import STATS
 
 
 @pytest.fixture(scope="module")
-def walked(box, injuries):
+def walked(box, injuries, frozen):
     """The sample season with every player who might play, and the live model."""
-    model, book, habits = v2.load_model()
-    games, rows, _, _ = v2.gather([box], injuries, book, habits)
-    return model, games, rows
+    games, rows, _, _ = v2.gather([box], injuries, *v3.fresh(frozen))
+    return frozen, games, rows
 
 
 def chances(model, rows):
@@ -55,30 +54,30 @@ def test_every_chance_is_a_chance_and_every_team_adds_up(walked):
     assert np.allclose(np.bincount(a.side, said), 240)
 
 
-def test_when_a_star_is_out_his_minutes_go_to_the_others(box, schedule, injuries):
+def test_when_a_star_is_out_his_minutes_go_to_the_others(box, schedule, injuries, plays, frozen):
     day = "2026-11-05"
-    made, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
+    made = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     side = made[0]["lineup"]["home"]["playing"]
     star, team = side[0][0], int(schedule[schedule.game_id == made[0]["game_id"]].home_id.iloc[0])
     newest = injuries[injuries.day == day].iloc[:1].assign(athlete_id=star, team_id=team, status="Out")
-    without, *_ = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, newest]), *v2.load_model())
+    without = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, newest]), plays, frozen, players=False).made
     after = {p: m for p, _, m, _ in without[0]["lineup"]["home"]["playing"]}
     assert star not in after and abs(sum(after.values()) - 240) < 1
     assert all(after[p] >= m for p, _, m, _ in side[1:]) and sum(after[p] - m for p, _, m, _ in side[1:]) > 20
 
 
-def test_day_to_day_lowers_a_players_chance_and_minutes(box, schedule, injuries):
+def test_day_to_day_lowers_a_players_chance_and_minutes(box, schedule, injuries, plays, frozen):
     day = "2026-11-05"
-    made, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
+    made = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     p, _, m, c = made[0]["lineup"]["home"]["playing"][0]
     team = int(schedule[schedule.game_id == made[0]["game_id"]].home_id.iloc[0])
     line = injuries[injuries.day == day].iloc[:1].assign(athlete_id=p, team_id=team, status="Day-To-Day")
-    doubt, *_ = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, line]), *v2.load_model())
+    doubt = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, line]), plays, frozen, players=False).made
     m2, c2 = next((m, c) for q, _, m, c in doubt[0]["lineup"]["home"]["playing"] if q == p)
     assert c > .9 and c2 < .7 and m2 < m - 5
 
 
-def test_nothing_after_a_game_changes_what_was_known_before_it(box, injuries):
+def test_nothing_after_a_game_changes_what_was_known_before_it(box, injuries, frozen):
     """Scramble every box score from a day on: minutes, stats, who started and who could have played."""
     day = pd.Timestamp("2026-11-06")
     rng, broken = np.random.default_rng(1), box.copy()
@@ -88,8 +87,7 @@ def test_nothing_after_a_game_changes_what_was_known_before_it(box, injuries):
     broken["ready"] |= broken.minutes > 0
     sheets = []
     for b in (box, broken):
-        _, book, habits = v2.load_model()
-        games, rows, _, _ = v2.gather([b], injuries, book, habits)
+        games, rows, _, _ = v2.gather([b], injuries, *v3.fresh(frozen))
         keep = rows.known & (np.repeat(games.day.to_numpy(), 2)[rows.side] <= day)
         sheets.append((rows.side[keep], rows.player[keep], rows.base[keep], rows.team[keep], rows.rates[keep], rows.kinds["list"][keep], rows.kinds["last"][keep], rows.unseen[keep]))
     assert len(sheets[0][0]) > 2000
@@ -105,14 +103,6 @@ def test_a_list_from_after_the_game_day_is_never_read():
     assert news.on("2026-11-12") == ("2026-11-12", {3: "Out"}, {1, 2, 3})
     assert news.on("2026-11-14")[2] == {1, 2, 3}                        # the 1st is thirteen days back
     assert sources.News(None).on("2026-11-12") == (None, {}, set())
-
-
-def test_habits_come_back_the_way_they_were_saved(box, injuries, tmp_path):
-    model, book, habits = v2.load_model()
-    v2.save_model({k: v for k, v in model.items() if k not in ("start", "sha256")}, book, habits, tmp_path)
-    again, book2, habits2 = v2.load_model(tmp_path)
-    assert habits.players == habits2.players and set(book.players) == set(book2.players)
-    assert again["minutes"] == model["minutes"]
 
 
 def test_the_columns_line_up(walked):
