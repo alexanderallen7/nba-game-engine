@@ -48,7 +48,10 @@
   {{ chart.margins }}
   <figcaption class="source">{{ r("simulator.settings.games") }} games from 2011-12 to 2022-23, playoffs included. One-point games come up a little short: {{ r("simulator.settings.one_got") }} of real games and {{ r("simulator.settings.one_said") }} of simulated ones. Box scores and play-by-play: SportsDataverse.</figcaption>
 </figure>
-<p>I also checked the chance of every margin and total within {{ c("study.REACH") }} points of the forecast against how often it happened. The largest gap was {{ r("simulator.settings.margin_worst") }} for margins and {{ r("simulator.settings.total_worst") }} for totals on the seasons I built it with. On the seasons I held back it was {{ r("simulator.check.margin_worst") }} and {{ r("simulator.check.total_worst") }}. I had set a limit of two points out of a hundred, so totals miss it there.</p>
+<p>I also checked the chance of every margin and total within {{ c("study.REACH") }} points of the forecast against how often it happened. The largest gap was {{ r("simulator.settings.margin_worst") }} percentage points for margins and {{ r("simulator.settings.total_worst") }} for totals on the seasons I built it with. On the seasons I held back it was {{ r("simulator.check.margin_worst") }} and {{ r("simulator.check.total_worst") }}. I had set a limit of two, so totals miss it there.</p>
+
+<h2 id="future">Making sure it can't see the future</h2>
+<p>A model that has seen a result looks great in testing and means nothing. So I scrambled every box score and every line of play-by-play from January 15, 2023 on, and ran the whole history again. No forecast up to and including that day moved. I also forecast every day of this season the way the daily job does, and compared it with the history run. That's how I found one early mistake, which is written up in the plan.</p>
 
 <h2>Rules for the record</h2>
 <ul>

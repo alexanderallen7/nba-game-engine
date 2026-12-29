@@ -80,6 +80,6 @@
 </figure>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="assets/worth.js"></script>
+{% block scripts %}{% if game_day %}<script src="assets/worth.js"></script>
 <script src="assets/worth-page.js"></script>
-<script src="assets/chart.js"></script>{% endblock %}
+{% endif %}<script src="assets/chart.js"></script>{% endblock %}

@@ -39,13 +39,14 @@ I tried <!--r:tried.count-->61<!--/--> changes and kept <!--r:tried.kept-->11<!-
 - When the numbers or the lineup change during the day, a new forecast is added. The first and the last are both graded.
 - A game that tips before a forecast goes up is marked missed. It's never filled in.
 - I wrote [the plan](docs/plan.md) before the modeling code. It lists the results I had already seen, each change since, and each look at the held-back seasons.
+- A forecast that has seen the future looks great and means nothing, so I scrambled every box score and play from January 15, 2023 on and reran the whole history. No forecast up to and including that day moved. [The script](tests/look_ahead.py) is in the repo.
 - Every number on the site and on this page comes from [RESULTS.md](RESULTS.md) or the stored files. The build stops if one doesn't match.
 
 ## Limits
 
 - The injury list is saved once a day, in the middle of the night. News from the afternoon isn't in the forecast.
 - Three numbers that depend on an injury list were set on this season's games before the record began, because no older lists exist.
-- On the held-back seasons the simulator's totals miss the limit I set. The chance of going over some totals is off by up to <!--r:simulator.check.total_worst-->2.9%<!--/-->.
+- On the held-back seasons the simulator's totals miss the limit I set. The chance of going over some totals is off by up to <!--r:simulator.check.total_worst-->2.9<!--/--> percentage points.
 - The live record will take most of a season to say much. The gap to the line is small, and a few hundred games can't measure a share of it well.
 
 ## Run it
