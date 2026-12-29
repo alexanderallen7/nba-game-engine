@@ -21,7 +21,7 @@
   <dt>Win probability</dt>
   <dd>How often the team would win if the same game were played many times. A team at seven in ten should still lose three times in ten, so one upset doesn't mean the forecast was wrong. You need a lot of games to tell.</dd>
   <dt>Expected margin and total</dt>
-  <dd>The average result over all the simulated games. Real games land all over the place around it. The typical miss on the margin is about {{ r("history.last.margin") }} points, and even the closing line misses by {{ r("history.line.margin") }}.</dd>
+  <dd>The average result over all the simulated games. Real games land all over the place around it. The typical miss on the margin is {{ r("history.last.margin", "1") }} points, and even the closing line misses by {{ r("history.line.margin", "1") }}.</dd>
   <dt>Player rating</dt>
   <dd>Points per 100 possessions compared with an average player. A game has about that many possessions, so a rating of plus five is a player whose team would do five points better with him out there all night.</dd>
   <dt>What he's worth</dt>

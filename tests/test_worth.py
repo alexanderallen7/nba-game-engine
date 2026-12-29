@@ -26,7 +26,7 @@ def night(box, schedule, injuries, plays, frozen):
 @pytest.fixture(scope="module")
 def python(night, schedule, injuries, frozen):
     """The same questions answered from the full model, with nothing rounded."""
-    state, news = night.state, sources.News(injuries).on(DAY)
+    state, news = night.state, sources.News(sources.known_by(injuries, DAY, morning(DAY))).on(DAY)
 
     def again(game: dict, moves: dict) -> tuple[float, float, list, list]:
         g = schedule[schedule.game_id == game["game_id"]].iloc[0]
@@ -101,7 +101,7 @@ def test_a_players_value_is_the_change_in_an_even_game(night, frozen, injuries):
     """Work one out the long way: a margin with him less a margin without him, against a team that makes it even."""
     state, r = night.state, night.players["players"][0]
     team_id = state.book.players[r["id"]][3]
-    team = live.sheet_of(state, team_id, -1, True, 2, False, np.datetime64(DAY), sources.News(injuries).on(DAY))
+    team = live.sheet_of(state, team_id, -1, True, 2, False, np.datetime64(DAY), sources.News(sources.known_by(injuries, DAY, morning(DAY))).on(DAY))
     k = team.players.tolist().index(r["id"])
     part, level, pace = frozen["list"], state.level, np.array([state.pace.now(), 0, 0])
     here, gone = (live.sums_of(team, worth.change(team, frozen, **who)[1]) for who in ({"back": [k]}, {"out": [k]}))

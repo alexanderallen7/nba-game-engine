@@ -7,36 +7,47 @@
 <h1>Against the closing line</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>The closing line is still the better forecast of an NBA game. On {{ r("history.games") }} past games the engine closes {{ r("history.last.share") }} of the distance from my first model to the line, and on {{ r("check.games") }} games from seasons I held back until it was finished, it closes {{ r("check.last.share") }}.</p>
+  <p>The closing line is still the better forecast of an NBA game. On {{ r("history.games") }} past games the engine closes {{ r("history.last.share") }} of the distance from my first model to the line, and on {{ r("check.games") }} games from later seasons that I didn't use to pick settings, it closes {{ r("check.last.share") }}.</p>
 </div>
 
 <h2>How far each step gets</h2>
 <figure>
-  {{ key([("one", "Past seasons, 2009-10 to 2022-23"), ("two", "Held-back seasons, 2023-24 to 2025-26")]) }}
+  {{ key([("one", "Past seasons, 2009-10 to 2022-23"), ("two", "Later seasons, 2023-24 to 2025-26")]) }}
   {{ chart.ladder }}
   <figcaption class="source">Brier score, regular-season games. The bars are 95% ranges. "Told who was available" starts in 2013-14, when box scores began to say why a player sat. Box scores and play-by-play: SportsDataverse. Older lines: a public domain file on Kaggle.</figcaption>
 </figure>
 <p>A Brier score is the average squared miss of a win probability, and lower is better. The question I set before building anything was how much of the gap in Brier score between <a href="https://github.com/alexanderallen7/nba-winpred">my first model</a> and the closing line this one could close, and the goal was half.</p>
-<p>It got there on the past seasons, with a range of {{ r("history.last.share_low") }} to {{ r("history.last.share_high") }}. I also picked its settings on those seasons, so that number flatters it. On the held-back seasons it fell short, with a range of {{ r("check.last.share_low") }} to {{ r("check.last.share_high") }}.</p>
+<p>It got there on the past seasons, with a range of {{ r("history.last.share_low") }} to {{ r("history.last.share_high") }}. I also picked its settings on those seasons, so that number flatters it. On the three later seasons it fell short, with a range of {{ r("check.last.share_low") }} to {{ r("check.last.share_high") }}. No setting was picked on those. I did look at them five times along the way, and <a href="{{ repo }}/blob/main/docs/plan.md">the plan</a> logs each look.</p>
 
 <div class="scroll">
 <table class="compare sets">
   <thead>
-    <tr><th scope="col" rowspan="2">Forecast</th><th scope="colgroup" colspan="2">Past seasons</th><th scope="colgroup" colspan="2">Held-back seasons</th><th scope="colgroup" colspan="2">This season</th></tr>
+    <tr><th scope="col" rowspan="2">Forecast</th><th scope="colgroup" colspan="2">Past seasons</th><th scope="colgroup" colspan="2">Later seasons</th><th scope="colgroup" colspan="2">This season</th></tr>
     <tr><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Share</th></tr>
   </thead>
   <tbody>
   {% for k, name in ladder %}
   {% if k == "told" %}
-  <tr><th scope="row">Told that morning's injury list</th><td></td><td></td><td></td><td></td>{{ cell("season", "list", "brier") }}{{ share("season", "list") }}</tr>
+  <tr><th scope="row">Told the overnight injury list</th><td></td><td></td><td></td><td></td>{{ cell("season", "list", "brier") }}{{ share("season", "list") }}</tr>
   {% endif %}
   <tr{% if k == "last" %} class="ours"{% endif %}><th scope="row">{{ name }}</th>{% for g in ("history", "check", "season") %}{{ cell(g, k, "brier") }}{{ share(g, k) }}{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
-<p class="source">{{ r("history.games") }} games from 2009-10 to December 22, 2022 against the moneyline, {{ r("check.games") }} from 2023-24 to 2025-26 against the point spread, and {{ r("season.games") }} from October 20 to December 27, 2026 against the spread. Each season is forecast by models that saw only earlier seasons. This season's were worked out afterward and aren't part of the record.</p>
-<p>The live forecasts work like the injury list row, and only this season has saved lists. Its share looks high, but {{ r("season.games") }} games can't pin it down. The range runs from {{ r("season.list.share_low") }} to {{ r("season.list.share_high") }}.</p>
+<p class="source">{{ r("history.games") }} games from 2009-10 to December 22, 2022 against the moneyline, {{ r("check.games") }} from 2023-24 to 2025-26 against the point spread, and {{ r("season.games") }} from October 20 to December 27, 2026 against the spread. Each season is forecast by models that saw only earlier seasons. This season's were worked out afterward and aren't part of the record. Empty cells are where the data doesn't exist. Older seasons have no saved injury lists, and box scores didn't always say who was available.</p>
+<p>The older moneylines end in December 2022, so the later seasons use the spread as the yardstick. That helps the engine a little. Scored against the spread, the past seasons would show {{ r("history.last.share_by_spread") }} and not {{ r("history.last.share") }}.</p>
+<p>The live forecasts work like the injury list row, and only this season has saved lists. Its share looks high, and there are three reasons not to lean on it. The range runs from {{ r("season.list.share_low") }} to {{ r("season.list.share_high") }}. The three numbers that handle the list were set on these same {{ r("season.games") }} games. And the list's own gain over the last box score, {{ r("compare.season.last_list.brier.gain") }} in Brier score, has a range that includes zero ({{ r("compare.season.last_list.brier.low") }} to {{ r("compare.season.last_list.brier.high") }}).</p>
+<p>The closing line also has a head start on anything I post. It's set right before tip, with the whole day's news in it, and most of my forecasts go up in the morning from a list saved overnight.</p>
+
+<h2>One season at a time</h2>
+<figure>
+  {{ key([("one", "The engine"), ("two", "My first model")]) }}
+  {{ chart.seasons }}
+  <figcaption class="source">Regular-season games with a closing line. The bars are 95% ranges. 2022-23 stops on December 22, where the older moneylines end. Box scores: SportsDataverse. Older lines: a public domain file on Kaggle.</figcaption>
+</figure>
+<p>The engine was closer to the line than my first model in {{ r("seasons.closer") }} of {{ r("seasons.count") }} seasons, and the line was better than the engine in {{ r("seasons.behind") }}. A single season is too few games to measure a share well. In the three later ones it closed {{ r("check.2024.last.share") }}, then {{ r("check.2025.last.share") }}, then {{ r("check.2026.last.share") }}, and that last number could be anywhere from {{ r("check.2026.last.share_low") }} to {{ r("check.2026.last.share_high") }}.</p>
+<p>I don't know that it's getting worse, but if it is, the ratings aren't the reason. Told who was available, the engine closed {{ r("check.2024.told.share") }}, {{ r("check.2025.told.share") }} and {{ r("check.2026.told.share") }} in those seasons, close to the {{ r("told.told.share") }} it managed on past ones. What it lost is in guessing who plays from the last box score.</p>
 
 <h2>What the line still knows</h2>
 <p>Player ratings did most of the work. On the past seasons, rating players from their box scores in place of team form closed {{ r("history.box.share") }}. Adding what happens while each one is on the court brought that to {{ r("history.ratings.share") }}, and better minutes took it to {{ r("history.last.share") }}.</p>
@@ -115,6 +126,6 @@
 {% endif %}
 
 <h2>How many ideas I tried</h2>
-<p>I tried {{ r("tried.count") }} changes on the past seasons and kept {{ r("tried.kept") }}. With that many, one or two would look good by luck, which is why the held-back seasons got a single look at the finished engine. <a href="{{ repo }}/blob/main/docs/tried.md">The full list</a> has every one, with its result.</p>
+<p>I tried {{ r("tried.count") }} changes on the past seasons and kept {{ r("tried.kept") }}. With that many, one or two would look good by luck, which is why the three later seasons matter more. The count is for this version of the engine. Two simpler versions came before it, and the plan has the choices that went into those. <a href="{{ repo }}/blob/main/docs/tried.md">The full list</a> has every one, with its result.</p>
 {% endblock %}
 {% block scripts %}<script src="assets/chart.js"></script>{% endblock %}

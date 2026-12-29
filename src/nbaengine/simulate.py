@@ -39,10 +39,10 @@ class Spread(NamedTuple):
 
 
 @lru_cache(maxsize=2)
-def draws(games: int = GAMES) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def draws(games: int = GAMES, seed: int = SEED) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The same random numbers for every game, so a small change in a lineup is never lost in noise. Half are the
     mirror image of the other half."""
-    r = np.random.default_rng(SEED)
+    r = np.random.default_rng(seed)
     z, wild = r.standard_normal((4, games // 2)), r.standard_normal(games // 2)
     return np.concatenate([z, -z], axis=1), r.random((2 + 2 * MOST_OT, games)), np.concatenate([wild, wild])
 
@@ -69,9 +69,9 @@ def value(p: np.ndarray) -> np.ndarray:
     return np.array([NORMAL.inv_cdf(v) for v in np.clip(np.ravel(p), 1e-6, 1 - 1e-6).tolist()]).reshape(np.shape(p))
 
 
-def once(margin: np.ndarray, total: np.ndarray, strength: np.ndarray, poss: np.ndarray, s: Spread, e: Endings, games: int) -> tuple[np.ndarray, np.ndarray]:
+def once(margin: np.ndarray, total: np.ndarray, strength: np.ndarray, poss: np.ndarray, s: Spread, e: Endings, games: int, seed: int = SEED) -> tuple[np.ndarray, np.ndarray]:
     """Final scores for several games at once. `margin` and `total` are the averages with two minutes left, and `poss` the possessions by then."""
-    z, u, w = draws(games)
+    z, u, w = draws(games, seed)
     n = poss[:, None] + s.pace * z[0]
     each = np.sqrt(np.maximum(n, 1) * s.each * np.exp(s.wild * w - s.wild ** 2 / 2))
     both = n * s.shared * z[3]
@@ -95,14 +95,14 @@ def once(margin: np.ndarray, total: np.ndarray, strength: np.ndarray, poss: np.n
     return h + (tied & (u[1] < .5)), a + (tied & (u[1] >= .5))              # eight overtimes and still tied: one free throw
 
 
-def play(margin, total, poss, s: Spread, e: Endings, games: int = GAMES) -> tuple[np.ndarray, np.ndarray]:
+def play(margin, total, poss, s: Spread, e: Endings, games: int = GAMES, seed: int = SEED) -> tuple[np.ndarray, np.ndarray]:
     """Play each game `games` times so that the averages come out at the forecast margin and total."""
     margin, total, poss = (np.atleast_1d(np.asarray(v, float)) for v in (margin, total, poss))
     m, t = margin * s.early_margin, total * s.early_total
     for _ in range(2):
-        h, a = once(m, t, margin, poss, s, e, games)
+        h, a = once(m, t, margin, poss, s, e, games, seed)
         m, t = m + margin - (h - a).mean(1), t + total - (h + a).mean(1)
-    return once(m, t, margin, poss, s, e, games)
+    return once(m, t, margin, poss, s, e, games, seed)
 
 
 def measure(games: pd.DataFrame) -> Spread:

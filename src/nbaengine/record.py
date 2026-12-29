@@ -15,6 +15,7 @@ ENOUGH = 200                                     # graded games before the live 
 
 def numbers(ledger: Ledger, path: Path = config.RESULTS / "live.json") -> Results:
     res = Results(path)
+    after(res, [g for g in ledger.graded() if g["season_type"] != str(config.REGULAR)])
     games = [g for g in ledger.graded() if g["season_type"] == str(config.REGULAR)]
     done = [g for g in games if g["last"]]
     res.add("live.published", len(ledger.forecasts), fmt(len(ledger.forecasts)), SRC, "forecasts published, later ones for the same game included")
@@ -32,8 +33,11 @@ def numbers(ledger: Ledger, path: Path = config.RESULTS / "live.json") -> Result
         if name != "elo":
             off = np.abs(of(which, "total") - total).mean()
             res.add(f"live.{name}.total", off, fmt(off, 1), SRC, f"average miss on the total in points, {note}")
-    right = int(((of("last", "p_home") > .5) == (won == 1)).sum())
-    res.add("live.right", right, fmt(right), SRC, "graded games won by the team with the higher forecast")
+    p = of("last", "p_home")
+    leads = np.array([pct(x) != pct(.5) for x in p])                   # a game shown as 50% has no favorite
+    right = int(((p > .5) == (won == 1))[leads].sum())
+    res.add("live.favored", int(leads.sum()), fmt(leads.sum()), SRC, "graded games with a favorite, which leaves out those at 50%")
+    res.add("live.right", right, fmt(right), SRC, "graded games the favorite won")
     for what in ("margin", "total"):
         inside = np.mean([float(g["last"][f"{what}_low"]) <= g[what] <= float(g["last"][f"{what}_high"]) for g in done])
         res.add(f"live.{what}_inside", inside, pct(inside), SRC, f"graded games whose {what} landed inside the published range, which is meant to hold 80%")
@@ -41,6 +45,21 @@ def numbers(ledger: Ledger, path: Path = config.RESULTS / "live.json") -> Result
     days = len({g["date"] for g in done})
     res.add("live.days", days, fmt(days), SRC, "game days graded")
     return res
+
+
+def after(res: Results, games: list[dict]) -> None:
+    """The playoffs and the play-in games, kept apart from the regular season."""
+    done = [g for g in games if g["last"]]
+    if not games:
+        return
+    res.add("live.after.games", len(done), fmt(len(done)), SRC, "playoff and play-in games graded")
+    res.add("live.after.missed", len(games) - len(done), fmt(len(games) - len(done)), SRC, "playoff and play-in games with no forecast before tip")
+    if done:
+        b = np.mean([score.brier(float(g["last"]["p_home"]), g["home_won"]) for g in done])
+        res.add("live.after.brier", b, fmt(b, 4), SRC, "Brier score, last forecast before tip, playoffs and play-in")
+        for what in ("margin", "total"):
+            miss = np.mean([abs(float(g["last"][what]) - g[what]) for g in done])
+            res.add(f"live.after.{what}", miss, fmt(miss, 1), SRC, f"average miss on the {what} in points, last forecast before tip, playoffs and play-in")
 
 
 def against_the_line(res: Results, games: list[dict]) -> None:

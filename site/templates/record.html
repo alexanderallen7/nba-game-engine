@@ -13,7 +13,7 @@
   <div><dt>Games graded</dt><dd>{{ r("live.graded") }}</dd></div>
   <div><dt>Games missed</dt><dd>{{ r("live.missed") }}</dd></div>
   <div><dt>Forecasts posted</dt><dd>{{ r("live.published") }}</dd></div>
-  {% if graded %}<div><dt>Favorite won</dt><dd>{{ r("live.right") }} of {{ r("live.graded") }}</dd></div>{% endif %}
+  {% if graded and value("live.favored") %}<div><dt>Favorite won</dt><dd>{{ r("live.right") }} of {{ r("live.favored") }}</dd></div>{% endif %}
 </dl>
 {% if graded %}
 <div class="scroll">
@@ -23,6 +23,7 @@
     <tr><th scope="row">Last one before tip</th><td class="num">{{ r("live.last.brier") }}</td><td class="num">{{ r("live.last.margin") }}</td><td class="num">{{ r("live.last.total") }}</td></tr>
     <tr><th scope="row">First one of the day</th><td class="num">{{ r("live.first.brier") }}</td><td class="num">{{ r("live.first.margin") }}</td><td class="num">{{ r("live.first.total") }}</td></tr>
     <tr><th scope="row">Elo and rest alone</th><td class="num">{{ r("live.elo.brier") }}</td><td class="num">{{ r("live.elo.margin") }}</td><td class="num"></td></tr>
+    {% if has("live.after.brier") %}<tr><th scope="row">Playoffs and play-in, last one before tip</th><td class="num">{{ r("live.after.brier") }}</td><td class="num">{{ r("live.after.margin") }}</td><td class="num">{{ r("live.after.total") }}</td></tr>{% endif %}
   </tbody>
 </table>
 </div>
@@ -34,14 +35,14 @@
 {% if done or waiting or void %}
 {% macro says(x) %}
 {% set l = leader(x, teams) %}
-<td class="num">{{ l.p_abbr }} {{ f("f.%s.p_home"|format(x.n), l.p_how) }}</td><td class="num">{% if l.m_abbr %}{{ l.m_abbr }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td>
+<td class="num">{% if l.even %}Even{% else %}{{ l.p_abbr }} {{ f("f.%s.p_home"|format(x.n), l.p_how) }}{% endif %}</td><td class="num">{% if l.m_abbr %}{{ l.m_abbr }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td>
 {% endmacro %}
 <div class="scroll">
 <table class="log">
   <thead><tr><th scope="col">Date</th><th scope="col">Final score</th><th scope="col" class="num">Win chance</th><th scope="col" class="num">Margin</th><th scope="col" class="num">Total</th><th scope="col" class="num">Margin miss</th><th scope="col" class="num">Total miss</th></tr></thead>
   <tbody>
   {% for x in waiting|reverse %}
-  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}, no score yet</td>{{ says(x) }}<td colspan="2"></td></tr>
+  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}, no confirmed score yet</td>{{ says(x) }}<td colspan="2"></td></tr>
   {% endfor %}
   {% for g in done %}
   {% set ref = "g.%s.%s."|format(g.game_id, g.date) %}
@@ -49,7 +50,7 @@
   {% if g.last %}{{ says(g.last) }}<td class="num">{{ f(ref ~ "margin_miss", "1") }}</td><td class="num">{{ f(ref ~ "total_miss", "1") }}</td>{% else %}<td colspan="5" class="gone">Missed. It tipped before a forecast went up</td>{% endif %}</tr>
   {% endfor %}
   {% for x in void|reverse %}
-  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}</td><td colspan="5" class="gone">Not played that day, so its forecast is void</td></tr>
+  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}</td><td colspan="5" class="gone">Called off or moved, so its forecast is void</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -60,6 +61,6 @@
 {% endif %}
 
 <h2>How you can check it</h2>
-<p>Each stored forecast carries a SHA-256 hash that covers its own numbers and the hash of the one before it. Changing an old forecast would break every hash after it, and GitHub keeps the time each batch arrived. The files are in <a href="{{ repo }}/tree/main/live">the live folder</a>.</p>
+<p>Each stored forecast carries a SHA-256 hash that covers its own numbers and the hash of the one before it, so changing an old one breaks every hash after it. Somebody with the keys could still rewrite the whole file, so each update is also checked against the one before it and fails if anything already there has changed. Every run of the job prints the newest hash in <a href="{{ repo }}/actions/workflows/forecast.yml">its public log</a> with the time it ran, which I can't edit. The files are in <a href="{{ repo }}/tree/main/live">the live folder</a>.</p>
 <p>How these forecasts compare with the closing line is on <a href="line.html#live">its own page</a>.</p>
 {% endblock %}

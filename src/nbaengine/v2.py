@@ -89,7 +89,7 @@ class Sheet:
 def gather(boxes, injuries: pd.DataFrame | None = None, book: Book | None = None, habits: Habits | None = None, teams=config.TEAMS, starts: dict | None = None) -> tuple[pd.DataFrame, Rows, Book, Habits]:
     """Every game of a day is written down before any of that day's results are added. `starts` collects the ratings as they
     stood when each season began."""
-    book, habits, news, games, sheet = book or Book(), habits or Habits(), News(injuries), [], Sheet()
+    book, habits, news, games, sheet = book or Book(), habits or Habits(), News(injuries, overnight=True), [], Sheet()
     for box in boxes:
         for _, today in itertools.groupby(games_in(box, teams=teams), key=lambda g: g.day):
             today = list(today)

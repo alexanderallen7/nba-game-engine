@@ -12,7 +12,7 @@ from nbaengine.ledger import Ledger
 
 
 def morning(day: str) -> dt.datetime:
-    return utc(f"{day}T07:00:00")
+    return utc(f"{day}T06:45:00")
 
 
 def before_tip(schedule, day):
@@ -65,7 +65,7 @@ def test_every_lineup_adds_up(box, schedule, injuries, plays, frozen):
 
 def test_players_listed_out_are_not_in_the_lineup(box, schedule, injuries, plays, frozen):
     day = "2026-11-05"
-    out = sources.out_lists(injuries)[day]
+    out = sources.out_lists(sources.known_by(injuries, day, morning(day)))[day]
     with_list = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     playing = {p for f in with_list for side in f["lineup"].values() for p, *_ in side["playing"]}
     assert out and not playing & out
@@ -214,7 +214,7 @@ def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injurie
 
 
 def test_a_score_that_disagrees_with_the_box_score_waits(raw, tmp_path, schedule):
-    live.run(utc("2026-11-11T07:00:00"), raw, tmp_path / "live")
+    live.run(utc("2026-11-11T06:45:00"), raw, tmp_path / "live")
     gid = int(schedule[schedule.day == "2026-11-11"].game_id.iloc[0])
     s = pd.read_parquet(raw / NAMES["schedule"])
     s.loc[s.game_id == gid, "home_score"] += 1

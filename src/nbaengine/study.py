@@ -22,15 +22,16 @@ from .book import Book
 from .minutes import Habits
 from .results import Results, fmt, pct, write_markdown
 
-NAMES = {"elo": "Elo and rest", "first": "my first model, team form", "box": "box score players, from the team's last box score", "ratings": "the same with better ratings", "last": "the engine, from the team's last box score",
-         "list": "the engine, that morning's injury list", "told": "the engine, told who was available", "played": "the engine, told who actually played", "line": "the closing line"}
+NAMES = {"elo": "Elo and rest", "first": "my first model, team form", "box": "box score players, from the team's last box score", "ratings": "box score players with better ratings", "last": "the engine, from the team's last box score",
+         "list": "the engine, the overnight injury list", "told": "the engine, told who was available", "played": "the engine, told who actually played", "line": "the closing line"}
 MONEYLINE_ENDS = "2022-12-22"
 CURVE_ENDS = 2022                                # the last season in the curve that turns a spread into a win probability
 ABBR = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH"}             # the league's own names, and the box scores'
 SRC = "study.run"
 
 SETTINGS, CHECK = range(config.FIRST_SCORED, 2024), range(2024, config.SEASON)
-VERSIONS = {"v1": "version 1", "v2": "the engine"}
+VERSIONS = {"v1": "version 1's minutes", "v2": "the engine's minutes"}
+LINEUPS = {"last": "lineups from the team's last box score", "told": "told who was available"}
 SPLIT = "2026-11-20"
 SITUATIONS = {"doubtful": "players listed day-to-day", "unseen": "players missing from the last box score and not on the injury list in two weeks"}
 STAR = 32                                        # usual minutes
@@ -89,6 +90,16 @@ def shares(res: Results, group: str, d: pd.DataFrame, names, what: str) -> None:
             res.add(f"{group}.{n}.{k}", v, pct(v), SRC, f"{note}, {NAMES[n]}, {what}")
         away = np.mean((d[f"p_{n}"] - d.line_p) ** 2)
         res.add(f"{group}.{n}.away", away, fmt(away, 4), SRC, f"average squared distance from the line's win probability, {NAMES[n]}, {what}")
+
+
+def by_season(d: pd.DataFrame, first: str) -> dict[int, dict]:
+    """How far my first model and the engine were behind the line, a season at a time."""
+    out = {}
+    for y, g in d.groupby("season"):
+        line = score.brier(g.line_p, g.win)
+        gaps = {"first": score.brier(g[first], g.win) - line, "last": score.brier(g.p_last, g.win) - line}
+        out[int(y)] = {"games": len(g), **{k: [float(v.mean()), *score.day_range(v, g.day, 4000)] for k, v in gaps.items()}}
+    return out
 
 
 def compare(res: Results, key: str, d: pd.DataFrame, old: str, new: str, what: str) -> None:
@@ -150,16 +161,19 @@ def where(res: Results, d: pd.DataFrame) -> dict:
 
 # ------------------------------------------------------------------------------------------- the simulator against history
 REACH = 15                                       # points either side
+BATCH = 25
 
 
 def judge_simulator(res: Results, span: str, games: pd.DataFrame, learned: dict, endings: pd.DataFrame, overtimes: pd.DataFrame, what: str, name: str = "last", draws: int = 2000) -> dict:
-    """Play every past game and compare the share of simulated games past each margin and total with what happened."""
+    """Play every past game and compare the share of simulated games past each margin and total with what happened. The live
+    page uses one set of random numbers for every game. Here each batch of games gets its own, because one set's luck
+    would be in every game and wouldn't average out."""
     ks, parts = np.arange(-REACH, REACH + 1), []
     for y, d in games.groupby("season"):
         real = sim.endings(endings[endings.season < y], overtimes[overtimes.season < y])
-        for i in range(0, len(d), 250):
-            q = d.iloc[i:i + 250]
-            h, a = sim.play(q[f"m_{name}"], q[f"t_{name}"], q[f"n_{name}"], learned[name, y]["spread"], real, draws)
+        for i in range(0, len(d), BATCH):
+            q = d.iloc[i:i + BATCH]
+            h, a = sim.play(q[f"m_{name}"], q[f"t_{name}"], q[f"n_{name}"], learned[name, y]["spread"], real, draws, sim.SEED + 1 + len(parts))
             m, t, line = h - a, h + a, np.rint(q[f"t_{name}"].to_numpy())[:, None]
             parts.append(np.column_stack([*((m > k).mean(1) for k in ks), *((t > line + k).mean(1) for k in ks), *((np.abs(m) == k).mean(1) for k in range(1, 21)), (m == 0).sum(1), m.std(1), t.std(1), (m > 0).mean(1),
                                           *(np.quantile(m, [.1, .9], axis=1)), *(np.quantile(t, [.1, .9], axis=1))]))
@@ -187,24 +201,32 @@ def judge_simulator(res: Results, span: str, games: pd.DataFrame, learned: dict,
 REGULAR_MINUTES = 20
 
 
+def absent(rows: v2.Rows) -> np.ndarray:
+    """Which rows are regulars who played their team's last game and weren't available for this one."""
+    base = {n: rows.base[:, i] for i, n in enumerate(v2.BASE)}
+    return rows.known & ~rows.kinds["told"] & (base["missed"] == 0) & (base["usual"] >= REGULAR_MINUTES)
+
+
 def sitting(res: Results, games: pd.DataFrame, rows: v2.Rows, seasons) -> dict:
     """Games where somebody who usually plays 20 minutes or more had played his team's last game and wasn't available for
     this one. The forecast is worked out with him and without him, and the change is compared with what happened."""
-    base = {n: rows.base[:, i] for i, n in enumerate(v2.BASE)}
-    out = rows.known & ~rows.kinds["told"] & (base["missed"] == 0) & (base["usual"] >= REGULAR_MINUTES)
-    season = games.season.to_numpy()
+    out, season = absent(rows), games.season.to_numpy()
     use = np.isin(season, list(seasons)) & (np.bincount(rows.side[out] // 2, minlength=len(games)) > 0)
     d = games[use]
     change, miss = (d.m_told - d.m_with).to_numpy(), (d.margin - d.m_with).to_numpy()
-    slope = float((change * miss).sum() / (change ** 2).sum())
-    day = pd.factorize(d.day)[0]
-    top, bottom = np.bincount(day, change * miss), np.bincount(day, change ** 2)
-    rng = np.random.default_rng(score.SEED)
-    take = rng.integers(0, len(top), (4000, len(top)))
-    low, high = np.quantile(top[take].sum(1) / bottom[take].sum(1), [.025, .975])
-    res.add("sitting.games", len(d), fmt(len(d)), SRC, "games where a regular who had played the game before wasn't available, 2013-14 to 2025-26")
-    for k, v, note in (("slope", slope, "points the margin really moved for every point the engine said it would"), ("low", low, "bottom of its 95% range"), ("high", high, "top of its 95% range")):
-        res.add(f"sitting.{k}", v, fmt(v, 2), SRC, note)
+    how_many = np.bincount(rows.side[out] // 2, minlength=len(games))[use]
+    groups = (("", how_many > 0, "at least one regular who had played the game before"), ("one.", how_many == 1, "exactly one regular who had played the game before"), ("more.", how_many > 1, "two or more regulars who had played the game before"))
+    for key, k, who in groups:
+        what = f"games where {who} wasn't available, both teams counted, 2013-14 to 2025-26"
+        day = pd.factorize(d.day[k])[0]
+        top, bottom = np.bincount(day, (change * miss)[k]), np.bincount(day, change[k] ** 2)
+        take = np.random.default_rng(score.SEED).integers(0, len(top), (4000, len(top)))
+        low, high = np.quantile(top[take].sum(1) / bottom[take].sum(1), [.025, .975])
+        res.add(f"sitting.{key}games", int(k.sum()), fmt(k.sum()), SRC, what)
+        for n, v, note in (("slope", top.sum() / bottom.sum(), "points the margin really moved for every point the engine said it would"), ("low", low, "bottom of its 95% range"), ("high", high, "top of its 95% range")):
+            res.add(f"sitting.{key}{n}", v, fmt(v, 2), SRC, f"{note}, {what}")
+    lean = float(miss.mean() - change.mean())
+    res.add("sitting.lean", -lean, fmt(-lean, 1), SRC, "points the home team fell short of its expected margin on average, in the same games")
     points = []
     for part in np.array_split(np.argsort(change, kind="stable"), 8):
         lo, hi = score.day_range(miss[part], d.day.to_numpy()[part], 2000)
@@ -268,6 +290,12 @@ def spread_curve(d: pd.DataFrame) -> tuple[float, float]:
     d = d[(d.season <= CURVE_ENDS) & d.line_margin.notna()]
     m = LogisticRegression(C=1e6).fit(d[["line_margin"]].to_numpy(float), d.win)
     return float(m.coef_[0][0]), float(m.intercept_[0])
+
+
+def from_spread(margin, curve_: tuple[float, float]) -> np.ndarray:
+    p = 1 / (1 + np.exp(-(curve_[0] * np.asarray(margin, float) + curve_[1])))
+    assert abs(1 / (1 + np.exp(-curve_[1])) - .5) < .02, "an even spread has to mean about an even game"
+    return p
 
 
 def gather_all(raw: Path, injuries: pd.DataFrame, seasons) -> tuple:
@@ -343,6 +371,10 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
         value = score.brier(same[col], same.win).mean()
         res.add(f"first.{k}", value, fmt(value, 4), SRC, f"Brier score, my first model, {note}, on the same {fmt(len(same))} games")
     assert abs(res.entries["first.stored"]["value"] - res.entries["first.rebuilt"]["value"]) <= .0015, "the rebuild is too far from the original"
+    curve_ = spread_curve(lined)
+    spread = money[money.line_margin.notna()].assign(line_p=lambda d: from_spread(d.line_margin, curve_))
+    value = score.share_closed(score.brier(spread.p_first, spread.win), score.brier(spread.p_last, spread.win), score.brier(spread.line_p, spread.win), spread.day)[0]
+    res.add("history.last.share_by_spread", value, pct(value), SRC, "the same share with the point spread as the yardstick, which is what the later seasons use")
     since = money[money.season > v2.TOLD_FROM]
     what_ = "regular season, 2013-14 to December 22, 2022, with a closing moneyline"
     register(res, "told", since, ("last", "told", "played", "line"), what_)
@@ -361,9 +393,9 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     charts["calibration"] = score.calibration(money.p_last, money.win).round(5).to_numpy().tolist()
 
     # ---- minutes, stints, the simulator, sitting out
-    for kind, start in (("last", config.FIRST_SCORED), ("told", v2.TOLD_FROM + 1)):
-        years = [y for y in SETTINGS if y >= start]
-        judge_minutes(res, "settings", kind, rows, np.isin(season, years), said[kind], f"{NAMES[kind]}, {'2009-10' if kind == 'last' else '2013-14'} to 2022-23, playoffs included")
+    for kind, since_ in (("last", config.FIRST_SCORED), ("told", v2.TOLD_FROM + 1)):
+        years = [y for y in SETTINGS if y >= since_]
+        judge_minutes(res, "settings", kind, rows, np.isin(season, years), said[kind], f"{LINEUPS[kind]}, {'2009-10' if kind == 'last' else '2013-14'} to 2022-23, playoffs included")
     good = log.why == ""
     for k, v, t, note in (("games", len(log), fmt(len(log)), "games with play-by-play, 2007-08 to this season"), ("kept", good.sum(), fmt(good.sum()), "games whose rebuilt lineups match the box score minutes"), ("share", good.mean(), pct(good.mean(), 1), "share of games kept"),
                           ("off", log.average_off[good].mean(), fmt(log.average_off[good].mean(), 2), "minutes a player's rebuilt time is off by on average, in the games kept"), ("stints", len(stints), fmt(len(stints)), "stretches with the same ten players")):
@@ -374,22 +406,31 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     yes = sum(bool(re.search(r"\| Yes[^|]*\|$", x)) for x in tried)
     res.add("tried.kept", yes, fmt(yes), SRC, "variations kept")
 
-    slope, start = spread_curve(lined)
     if look:
         plays = pd.concat([lines.from_plays(raw / f"play_by_play_{y}.parquet") for y in (*CHECK, config.SEASON)])
         recent = lined[lined.season.isin(CHECK)][["game_id", "line_margin", "line_total"]]
         check = games[games.season.isin(CHECK) & (games.season_type == config.REGULAR)].merge(recent, on="game_id", how="left")
         check["line_margin"] = check.line_margin.fillna(check.game_id.map(plays))
-        check = check[check.line_margin.notna() & check.p_rebuilt.notna()].assign(p_first=lambda d: d.p_rebuilt, line_p=lambda d: 1 / (1 + np.exp(-(slope * d.line_margin + start))))
+        check = check[check.line_margin.notna() & check.p_rebuilt.notna()].assign(p_first=lambda d: d.p_rebuilt, line_p=lambda d: from_spread(d.line_margin, curve_))
         what = "regular season, 2023-24 to 2025-26, with a point spread"
         register(res, "check", check.drop(columns="line_total"), ("elo", "first", "box", "ratings", "last", "told", "played", "line"), what)
         shares(res, "check", check, ("elo", "box", "ratings", "last", "told", "played"), what)
+        for y in CHECK:
+            shares(res, f"check.{y}", check[check.season == y], ("last", "told"), f"regular season, {y - 1}-{y % 100}, with a point spread")
+        each = charts["seasons"] = {**by_season(money, "p_stored"), **by_season(check, "p_rebuilt")}
+        gaps = [(s["first"][0], s["last"][0]) for s in each.values()]
+        for k, n, note in (("count", len(gaps), "seasons with a closing line, 2009-10 to 2025-26"), ("closer", sum(b < a for a, b in gaps), "seasons where the engine was closer to the line than my first model"), ("behind", sum(b > 0 for _, b in gaps), "seasons where the line had a better Brier score than the engine")):
+            res.add(f"seasons.{k}", n, fmt(n), SRC, note)
         held = games[games.season.isin(CHECK)]
         for key, old_, new in (("box_last", "box", "last"), ("last_told", "last", "told")):
             compare(res, f"check.{key}", held, old_, new, "2023-24 to 2025-26, playoffs included")
         charts["simulator_check"] = judge_simulator(res, "check", held, learned, shapes, overtimes, "2023-24 to 2025-26, playoffs included")
         charts["sitting"] = sitting(res, games[games.season < config.SEASON], clip(rows, 2 * int((games.season < config.SEASON).sum())), range(v2.TOLD_FROM + 1, config.SEASON))
-        season_part(res, games, rows, said, plays, slope, start, through)
+        sat = np.bincount(rows.side[absent(rows)], minlength=len(season)) > 0
+        full = (season > v2.TOLD_FROM) & (season < config.SEASON)
+        for span, sides, note in (("sat", full & sat, "teams missing a regular who had played their last game"), ("whole", full & ~sat, "teams missing nobody like that")):
+            judge_minutes(res, span, "told", rows, sides, said["told"], f"{LINEUPS['told']}, {note}, 2013-14 to 2025-26")
+        season_part(res, games, rows, said, plays, curve_, through)
         judge_listed(res, games, old_rows, told, now_, through)
         for part, k in charts["simulator_check"].items():
             charts["simulator_check"][part] = k
@@ -398,7 +439,7 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     last = [config.SEASON - 3, config.SEASON - 2, config.SEASON - 1]
     model["worth"] = {**v3.unsure(games, rows, model["list"]["sd"], config.SEASON), "box": v3.stray((sources.read_box(raw / f"player_box_{y}.parquet") for y in last), starts[last[0]]).tolist()}
     v3.save_model(model, book, habits, v3.dated(stints.drop(columns="season"), games), shapes, overtimes, careers[config.SEASON], models)
-    first_model.freeze(models, (slope, start), raw)
+    first_model.freeze(models, curve_, raw)
     for key, note in SITUATIONS.items():
         res.add(f"listed.{key}", listed[key], fmt(listed[key], 2), SRC, f"what the chance of getting in is multiplied by for {note}")
         res.add(f"listed.{key}_rows", listed[f"{key}_rows"], fmt(listed[f"{key}_rows"]), SRC, f"cases it was set on this season, {note}")
@@ -434,15 +475,15 @@ def clip(rows: v2.Rows, sides: int) -> v2.Rows:
     return v2.Rows(*(({k: v[:n] for k, v in x.items()} if isinstance(x, dict) else x[:n]) for x in rows))
 
 
-def season_part(res: Results, games: pd.DataFrame, rows: v2.Rows, said: dict, plays: pd.Series, slope: float, start: float, through: str) -> None:
+def season_part(res: Results, games: pd.DataFrame, rows: v2.Rows, said: dict, plays: pd.Series, curve_: tuple[float, float], through: str) -> None:
     """This season up to the live record, the only games with a saved injury list."""
     now = games[(games.season == config.SEASON) & (games.season_type == config.REGULAR) & games.list_day.notna() & (games.day <= through)].copy()
     now["line_margin"] = now.game_id.map(plays)
     now = now[now.line_margin.notna()]
-    what = "this season before the live record, with an injury list no more than two days old"
-    now = now.assign(line_p=1 / (1 + np.exp(-(slope * now.line_margin + start))), p_first=now.p_rebuilt)
+    what = "this season before the live record, with an injury list no more than two days old, cut back to what was in it overnight"
+    now = now.assign(line_p=from_spread(now.line_margin, curve_), p_first=now.p_rebuilt)
     now = now[now.p_first.notna()]
-    register(res, "season", now, ("elo", "first", "box", "last", "list", "played", "line"), what)
-    shares(res, "season", now, ("last", "list", "played"), what)
-    judge_minutes(res, "season", "list", rows, np.repeat(games.game_id.isin(now.game_id).to_numpy(), 2), said["list"], "this season with that morning's injury list")
+    register(res, "season", now, ("elo", "first", "box", "ratings", "last", "list", "told", "played", "line"), what)
+    shares(res, "season", now, ("elo", "box", "ratings", "last", "list", "told", "played"), what)
+    judge_minutes(res, "season", "list", rows, np.repeat(games.game_id.isin(now.game_id).to_numpy(), 2), said["list"], "this season with the overnight injury list")
     compare(res, "season.last_list", now, "last", "list", what)

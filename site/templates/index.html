@@ -23,7 +23,7 @@
 <div class="short">
   <h2>In short</h2>
   <p>Each game gets a win probability, an expected margin and an expected total before tip, and a posted forecast never changes.
-  {% if graded %}{{ r("live.graded") }} {{ "game has" if graded == 1 else "games have" }} been graded so far, and the favorite won {{ r("live.right") }}.{% else %}The record is new, so no games have been graded yet.{% endif %}</p>
+  {% if graded %}{{ r("live.graded") }} {{ "game has" if graded == 1 else "games have" }} been graded so far, and the favorite won {{ r("live.right") }} of {{ r("live.favored") }}.{% else %}The record is new, so no games have been graded yet.{% endif %}</p>
 </div>
 {% if slate and games %}
 <p class="key">The ball sits nearer the team more likely to win. The home team is on the right, and times are Eastern.</p>
@@ -35,9 +35,9 @@
   {% if g.last %}
   {% set n, p, lead = g.last.n, float(g.last.p_home), leader(g.last, teams) %}
   {% macro end(which) %}{{ home if float(g.last[which]) > 0 else away }} by {{ f("f.%s.%s"|format(n, which), "abs0") }}{% endmacro %}
-  <div class="away"><span class="team">{{ away }}</span> <span class="chance{% if p < 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "other_pct") }}</span></div>
+  <div class="away"><span class="team">{{ away }}</span> <span class="chance{% if p < 0.5 and not lead.even %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "other_pct") }}</span></div>
   {{ strip(p, "The ball sits on " ~ lead.p_team ~ "'s side of the court") }}
-  <div class="home"><span class="team">{{ home }}</span> <span class="chance{% if p >= 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "pct") }}</span></div>
+  <div class="home"><span class="team">{{ home }}</span> <span class="chance{% if p >= 0.5 and not lead.even %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "pct") }}</span></div>
   <p class="says">{% if lead.m_team %}{{ lead.m_team }} by {{ f("f.%s.margin"|format(n), "abs1") }}{% else %}Even{% endif %}<span class="total">{{ f("f.%s.total"|format(n), "0") }} total points</span></p>
   <details>
     <summary>Lineups and times</summary>

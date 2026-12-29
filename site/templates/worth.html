@@ -4,7 +4,7 @@
 <h1>What's he worth?</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>Sit a player and the forecast is worked out again on this page, with his minutes handed to his teammates. In {{ r("sitting.games") }} past games where a regular sat, the final margin moved {{ r("sitting.slope") }} points for each point the engine expected.</p>
+  <p>Sit a player and the forecast is worked out again on this page, with his minutes handed to his teammates. In {{ r("sitting.games") }} past games where at least one regular sat, the final margin moved {{ r("sitting.slope") }} points for each point the engine expected.</p>
 </div>
 
 <p id="no-games">{% if slate %}There are no games to show yet. They go up with the day's first forecasts.{% else %}The job that posts the games hasn't run yet.{% endif %}</p>
@@ -49,7 +49,7 @@
     </div>
     {% endfor %}
   </div>
-  <p class="source">Minutes are an average over the chance that a player gets in, so they include nights he doesn't play. A pale ring marks where the ball started. Somebody who hasn't played in his team's last ten games isn't listed. Injury list and box scores: SportsDataverse.</p>
+  <p class="source">Minutes are an average over the chance that a player gets in, so they include nights he doesn't play. A pale ring marks where the ball started. For some players the forecast gets better when they sit, because the engine rates the teammates who take the minutes higher. The ranges below are wide, so a small move either way says very little. Somebody who hasn't played in his team's last ten games isn't listed. Injury list and box scores: SportsDataverse.</p>
 </section>
 <noscript><p>Sitting a player needs JavaScript. The table below doesn't.</p></noscript>
 
@@ -72,7 +72,8 @@
 {% endif %}
 
 <h2>Does it hold up?</h2>
-<p>I went back to games since 2013-14 where a player who usually plays {{ c("study.REGULAR_MINUTES") }} or more minutes sat, and worked out what the engine would have said with him and without him. If it had the size right, the margin would move one point for each point it expected. The real answer was {{ r("sitting.slope") }}, with a 95% range of {{ r("sitting.low") }} to {{ r("sitting.high") }}.</p>
+<p>I went back to games since 2013-14 where at least one player who usually plays {{ c("study.REGULAR_MINUTES") }} or more minutes sat, and worked out what the engine would have said with him and without him. If it had the size right, the margin would move one point for each point it expected. The real answer was {{ r("sitting.slope") }}, with a 95% range of {{ r("sitting.low") }} to {{ r("sitting.high") }}.</p>
+<p>With exactly one regular out ({{ r("sitting.one.games") }} games) it was {{ r("sitting.one.slope") }}, from {{ r("sitting.one.low") }} to {{ r("sitting.one.high") }}. With two or more out ({{ r("sitting.more.games") }} games) it was {{ r("sitting.more.slope") }}, from {{ r("sitting.more.low") }} to {{ r("sitting.more.high") }}. All of these ranges include one. Home teams also came in {{ r("sitting.lean") }} points under what the engine expected in these games, whoever sat, and the slope doesn't count that.</p>
 {% if "sitting" in chart %}
 <figure>
   {{ chart.sitting }}

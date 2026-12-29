@@ -231,6 +231,8 @@ class Work(NamedTuple):
 def work_out(day: str, now: dt.datetime, box: pd.DataFrame, schedule: pd.DataFrame, injuries: pd.DataFrame | None, plays: tuple | None, model: dict, players: bool = True) -> Work:
     """The day's forecasts, without storing anything."""
     state = state_on(day, box, plays, model)
+    if injuries is not None:
+        injuries = sources.known_by(injuries, day, now)
     news = sources.News(injuries).on(day)
     rest_from = last_played(schedule, day)
     near = str(np.datetime64(day) - 3)
@@ -250,16 +252,9 @@ def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = 
     paths = {k: Path(raw) / Path(v).name for k, v in sources.files(config.SEASON).items()}
     box, schedule = sources.read_box(paths["box"]), sources.read_schedule(paths["schedule"])
     notes = [note] if note else []
-    injuries = plays = None
-    if paths["injuries"].exists():
-        injuries = sources.read_injuries(paths["injuries"])
-    else:
-        notes.append("no injury file")
     model = v3.load_model(models)
-    if paths["plays"].exists():
-        plays = floor.season(config.SEASON, raw, model["career"])
-    else:
-        notes.append("no play-by-play file")
+    injuries = optional(paths["injuries"], "injury file", lambda: sources.read_injuries(paths["injuries"]), notes)
+    plays = optional(paths["plays"], "play-by-play file", lambda: floor.season(config.SEASON, raw, model["career"]), notes)
     w = work_out(day, now, box, schedule, injuries, plays, model)
     made = w.made
     if plays is None:                                                  # last season's on-court ratings are better than no forecast, and worse than one already up
@@ -277,9 +272,21 @@ def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = 
            "unchanged": same, "too_late": w.late, "list_day": w.list_day or "", "results_through": w.state.results_through, "results_missing": w.waiting, "results_added": results,
            **{f"{k}_sha256": sources.sha256(p)[:16] if p.exists() else "" for k, p in paths.items()}, "note": "; ".join(notes)}
     book_.add_run(row)
-    write_slate(folder, schedule, day, now)
+    write_slate(folder, schedule, day, now, book_)
     book_.verify()
     return row
+
+
+def optional(path: Path, what: str, read, notes: list[str]):
+    """A file the job can do without. A missing one, or one whose layout has changed, costs a note and not the day's forecasts."""
+    if not path.exists():
+        notes.append(f"no {what}")
+        return None
+    try:
+        return read()
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"the {what} couldn't be read ({type(e).__name__})")
+        return None
 
 
 def extra(what: str, do) -> list[str]:
@@ -305,14 +312,15 @@ def write_players(folder: Path, day: str, w: Work, model: dict) -> None:
     Path(folder, "players.json").write_text(f'{top[:-1]},"players":[\n{rows}\n]}}\n', encoding="utf-8", newline="\n")
 
 
-def write_slate(folder: Path, schedule: pd.DataFrame, day: str, now: dt.datetime) -> None:
-    """The day's games for the page, and the next day with games."""
+def write_slate(folder: Path, schedule: pd.DataFrame, day: str, now: dt.datetime, book_: Ledger) -> None:
+    """The day's games for the page, the next day with games, and forecasts for games that were called off or moved."""
     today = schedule[(schedule.day == day) & schedule.season_type.isin(FORECAST_TYPES)]
     later = schedule[(schedule.day > day) & schedule.season_type.isin(FORECAST_TYPES) & ~schedule.off]
     games = [{"game_id": int(g.game_id), "tip": stamp(g.tip.to_pydatetime()), "away": g.away_abbreviation, "home": g.home_abbreviation, "off": bool(g.off), "neutral": bool(g.neutral_site)} for g in today.itertuples()]
     nxt = {"date": later.day.min(), "games": int((later.day == later.day.min()).sum())} if len(later) else None
     names = {**dict(zip(schedule.home_abbreviation, schedule.home_display_name)), **dict(zip(schedule.away_abbreviation, schedule.away_display_name))}
-    text = json.dumps({"date": day, "updated_at": stamp(now), "games": games, "next": nxt, "teams": dict(sorted(names.items()))}, indent=1, ensure_ascii=False)
+    void = book_.void({str(g.game_id): None if g.off else g.day for g in schedule.itertuples()})
+    text = json.dumps({"date": day, "updated_at": stamp(now), "games": games, "next": nxt, "void": void, "teams": dict(sorted(names.items()))}, indent=1, ensure_ascii=False)
     Path(folder, "slate.json").write_text(text + "\n", encoding="utf-8", newline="\n")
 
 

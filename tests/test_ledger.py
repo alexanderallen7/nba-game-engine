@@ -3,6 +3,7 @@ import csv
 import pytest
 from conftest import utc
 
+from nbaengine import record
 from nbaengine.ledger import FORECAST, Ledger, LedgerError, digest, row_hash
 
 TIP = "2026-12-30T00:00:00Z"
@@ -113,7 +114,15 @@ def test_a_postponed_game_starts_over_on_its_new_date(ledger):
     ledger.add_results(utc("2027-01-15T13:00:00"), [final(date="2027-01-14", tip=new_tip)])
     (g,) = ledger.graded()
     assert g["first"]["p_home"] == g["last"]["p_home"] == ".4000"
-    assert [f["date"] for f in ledger.void("2027-01-15")] == ["2026-12-29"]
+    assert ledger.void({"1": "2027-01-14"}) == [("1", "2026-12-29")]
+
+
+def test_a_game_waiting_for_its_score_is_not_void(ledger):
+    ledger.publish(utc("2026-12-29T07:20:00"), [made()])
+    assert ledger.void({"1": "2026-12-29"}) == []
+    assert ledger.void({"1": None}) == ledger.void({}) == [("1", "2026-12-29")]
+    ledger.add_results(utc("2026-12-30T12:50:00"), [final()])
+    assert ledger.void({"1": None}) == []
 
 
 def test_a_tip_moved_earlier_shuts_out_a_forecast_made_after_it(ledger):
@@ -146,3 +155,10 @@ def test_yardsticks_are_written_once_and_only_for_finished_games(ledger):
     assert (ledger.folder / "yardsticks.csv").read_bytes() == before
     game = next(g for g in Ledger(ledger.folder).graded() if g["game_id"] == "1")
     assert game["yardstick"]["line_margin"] == "4.5" and "yardstick" not in game["last"]
+
+
+def test_playoffs_are_scored_apart_and_an_even_game_has_no_favorite(ledger):
+    ledger.publish(utc("2026-12-29T07:20:00"), [made(".6000", 1), made(".5004", 2), made(".9000", 3), made(".7000", 4)])
+    ledger.add_results(utc("2026-12-30T12:50:00"), [final(1), final(2), final(3, home=90), {**final(4), "season_type": 3}])
+    n = {k: v["text"] for k, v in record.numbers(ledger).entries.items()}
+    assert (n["live.graded"], n["live.right"], n["live.favored"], n["live.after.games"], n["live.after.brier"]) == ("3", "1", "2", "1", "0.0900")

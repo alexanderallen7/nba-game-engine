@@ -193,9 +193,8 @@ class Ledger:
                         "total": int(r["home_score"]) + int(r["away_score"]), "first": good[0] if good else None, "last": good[-1] if good else None, "yardstick": self.yardsticks.get(key)})
         return sorted(out, key=lambda r: (r["tip"], r["game_id"]))
 
-    def void(self, today: str) -> list[dict]:
-        """Games that were forecast for a past date and have no score for it two days on: postponed, or moved."""
+    def void(self, dates: dict[str, str | None]) -> list[tuple[str, str]]:
+        """Forecasts with no score whose game was called off or moved. `dates` has each game's date on the schedule now, and
+        None for one that's off. A game the schedule still has on that date is waiting for its score, however long it takes."""
         final = {(r["game_id"], r["date"]) for r in self.results}
-        limit = str(dt.date.fromisoformat(today) - dt.timedelta(days=2))
-        last = {(f["game_id"], f["date"]): f for f in self.forecasts}
-        return [f for key, f in last.items() if key not in final and f["date"] < limit]
+        return [k for k in dict.fromkeys((f["game_id"], f["date"]) for f in self.forecasts) if k not in final and dates.get(k[0]) != k[1]]

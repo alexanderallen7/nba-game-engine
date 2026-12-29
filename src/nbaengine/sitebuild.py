@@ -26,7 +26,7 @@ from markupsafe import Markup, escape
 from . import charts, config, record
 from .ledger import CUTOFF, Ledger, in_time, when
 from .live import SHOWN_MINUTES
-from .results import clean, load_all, signed
+from .results import clean, load_all, pct, signed
 
 NAME, URL, REPO = "NBA Game Engine", "https://alexanderallen7.github.io/nba-game-engine/", "https://github.com/alexanderallen7/nba-game-engine"
 PAGES = [("index.html", "Tonight"), ("record.html", "Record"), ("worth.html", "What's he worth?"), ("players.html", "Players"), ("line.html", "Against the closing line"), ("methods.html", "Methods"), ("primer.html", "Primer")]
@@ -151,7 +151,7 @@ def check(html: str, name: str, registry: dict, facts: Facts, drawn: dict | None
     for s in w.spans:
         kind, _, ref = s["ref"].partition(":")
         if kind == "r":
-            want = registry[ref]["text"] if ref in registry else None
+            want = None if ref not in registry else shown(registry[ref]["value"], s["how"]) if s["how"] else registry[ref]["text"]
         elif kind == "c":
             want = shown(setting(ref), s["how"])
         elif kind == "p":
@@ -195,7 +195,7 @@ def leader(f: dict, teams: dict) -> dict:
     home, away = teams[f["home"]], teams[f["away"]]
     margin = clean(float(f["margin"]), 1)
     ahead, by = f["home"] if float(f["p_home"]) >= .5 else f["away"], f["home"] if margin > 0 else f["away"] if margin < 0 else None
-    return {"p_abbr": ahead, "p_team": home if ahead == f["home"] else away, "p_how": "pct" if ahead == f["home"] else "other_pct", "m_abbr": by, "m_team": teams[by] if by else None}
+    return {"even": pct(float(f["p_home"])) == pct(.5), "p_abbr": ahead, "p_team": home if ahead == f["home"] else away, "p_how": "pct" if ahead == f["home"] else "other_pct", "m_abbr": by, "m_team": teams[by] if by else None}
 
 
 def tonight(facts: Facts, slate: dict) -> list[dict]:
@@ -222,7 +222,7 @@ LADDER = [("elo", "Elo and rest"), ("first", "My first model: team form"), ("box
           ("told", "Told who was available"), ("played", "Told who actually played"), ("line", "The closing line")]
 WHERE = [("opening", "A team's first game"), ("early", "Each team's next nine games"), ("middle", "The middle of the season"), ("late", "Both teams have played seventy"), ("tired", "A team played yesterday"),
          ("rested", "Neither team played yesterday"), ("trade", "A team just added a regular"), ("no_trade", "Neither team did")]
-SETS = [("history", "one", "Past seasons"), ("check", "two", "Held-back seasons")]
+SETS = [("history", "one", "Past seasons"), ("check", "two", "Later seasons")]
 
 
 def line_charts(registry: dict, drawn: dict) -> dict:
@@ -244,11 +244,16 @@ def line_charts(registry: dict, drawn: dict) -> dict:
         {"color": c, "value": value(f"where.{k}.{m}.gap"), "low": value(f"where.{k}.{m}.low"), "high": value(f"where.{k}.{m}.high"), "tip": f"{who}: {text(f'where.{k}.{m}.gap')}, 95% range {text(f'where.{k}.{m}.low')} to {text(f'where.{k}.{m}.high')}"}
         for m, c, who in (("last", "one", "The engine"), ("played", "two", "Told who played"))]} for k, name in WHERE]
     gap = charts.Axis(-.01, .022, (-.01, -.005, 0, .005, .01, .015, .02), "Brier score behind the closing line. Right of zero, the line was better", "{:g}")
+    seasons = []
+    for y, s in drawn["seasons"].items():
+        name = f"{int(y) - 1}-{int(y) % 100:02d}"
+        seasons.append({"name": name, "marks": [{"color": c, **dict(zip(("value", "low", "high"), s[k])), "tip": f"{name}, {who}: {s[k][0]:.4f}, 95% range {s[k][1]:.4f} to {s[k][2]:.4f}, {s['games']:,} games"} for k, c, who in (("last", "one", "the engine"), ("first", "two", "my first model"))]})
     chance = charts.Axis(0, 1, (0, .25, .5, .75, 1), "Forecast chance that the home team wins", "{:.0%}")
     won = chance._replace(label="How often it won")
     dots = [{"x": said, "y": got, "tip": f"{int(n):,} games given {said:.0%} on average. The home team won {got:.0%}"} for n, said, got in drawn["calibration"]]
     out = {"ladder": charts.ranges(share, rows, "Share of the gap between my first model and the closing line that each step closes", 0),
            "where": charts.ranges(gap, gaps, "How far the forecasts were behind the closing line in different kinds of games", 0),
+           "seasons": charts.ranges(gap, seasons, "How far the engine and my first model were behind the closing line in each season", 0),
            "calibration": charts.frame(chance, won, charts.path(chance, won, [(0, 0), (1, 1)], "even") + charts.points(chance, won, dots), "Forecast win probability against how often the home team won, in ten equal groups")}
     margin = charts.Axis(0, 21, (1, 5, 10, 15, 20), "Winning margin, points")
     often = charts.Axis(0, .08, (0, .02, .04, .06, .08), "Share of games", "{:.0%}")
@@ -273,7 +278,7 @@ def page_context(folder: Path, registry: dict) -> dict:
     slate = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     done = list(reversed(list(facts.games.values())))
     waiting = {}
-    void = {(f["game_id"], f["date"]) for f in facts.ledger.void(slate["date"])} if slate else set()
+    void = {tuple(k) for k in slate["void"]} if slate else set()
     for f in facts.ledger.forecasts:
         if (f["game_id"], f["date"]) not in facts.games:
             waiting[f["game_id"], f["date"]] = f
@@ -289,10 +294,11 @@ def build(folder: Path = config.LIVE, out: Path = config.OUT, results: Path = co
     facts, used = ctx["facts"], {}
     drawn = json.loads((Path(results) / "charts.json").read_text(encoding="utf-8"))
 
-    def r(key):
+    def r(key, how=""):
+        """A registry number as registered, or rounded further for a page that needs less of it."""
         if key not in registry:
             raise SiteError(f"{key} is not in the registry")
-        return span("r", key, "", registry[key]["text"])
+        return span("r", key, how, shown(registry[key]["value"], how) if how else registry[key]["text"])
 
     env = Environment(loader=FileSystemLoader(config.SITE / "templates"), undefined=StrictUndefined, autoescape=True, trim_blocks=True, lstrip_blocks=True)
     bar = lambda axis, x, what: Markup(charts.span_bar(axis, x[what], x[f"{what}_low"], x[f"{what}_high"]))

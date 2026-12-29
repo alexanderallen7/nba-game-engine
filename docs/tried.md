@@ -1,5 +1,7 @@
 # Everything tried for version 3
 
+Versions 1 and 2 came first and had far fewer choices in them. Those are in sections 7 and 8 of the plan, with what each one was picked from.
+
 Each line is one variation, scored on the settings seasons (2009-10 to 2022-23, 17,818 games, playoffs included) with the lineup from each team's last box score. The gain is how much lower the Brier score got, in hundred-thousandths, with a 95% range from resampling game days. The rule for keeping one is in section 4 of [the plan](plan.md). With this many tries, one or two would pass by luck.
 
 | Variation | Compared with | Gain | 95% range | Kept |
@@ -81,3 +83,21 @@ Judged by the largest gap between the simulated chance and what happened, over e
 | With some games wider than others | 2.3 | 1.7 | |
 | With the forecasts' recent lean taken out as well | 1.2 | 1.7 | Yes |
 | With wider games reaching the total too | 1.2 | 2.0 | |
+
+These gaps came from one set of random numbers shared by every game, which adds about a point of noise. Checked again with a new set for every 25 games, the one I kept is off by at most 1.2 points on margins and 0.4 on totals.
+
+## For the forecasts' lean toward the home team
+
+The version I kept takes the lean from earlier seasons once a year. These let it drift from day to day in place of that. The gain is in Brier score again, on 2011-12 to 2022-23, against taking nothing off. The length is how many games it takes for a miss to count half, and the pull is how many games of no lean are mixed in. The window is how far back the spread of the misses is measured.
+
+| Variation | Compared with | Gain | 95% range | Kept |
+|---|---|---|---|---|
+| Length 600, pull 300, window 1,500 | No lean taken off | 5 | -16 to 27 | |
+| Length 600, pull 300, window 4,000 | No lean taken off | 5 | -17 to 26 | |
+| Length 1,200, pull 300, window 1,500 | No lean taken off | 3 | -18 to 25 | |
+| Length 1,200, pull 300, window 4,000 | No lean taken off | 3 | -18 to 25 | |
+| Length 1,200, pull 1,000, window 1,500 | No lean taken off | 6 | -10 to 22 | |
+| Length 1,200, pull 1,000, window 4,000 | No lean taken off | 6 | -10 to 22 | |
+| Length 2,500, pull 500, window 1,500 | No lean taken off | 3 | -17 to 23 | |
+| Length 2,500, pull 500, window 4,000 | No lean taken off | 3 | -16 to 24 | |
+| No lean taken off, window 4,000 | Window 1,500 | -2 | -5 to 2 | |

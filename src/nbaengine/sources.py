@@ -1,6 +1,7 @@
 """The free files from sportsdataverse (CC BY 4.0): box scores, schedules, the daily injury list, play-by-play."""
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import time
 import urllib.error
@@ -21,6 +22,7 @@ BOX = ["game_id", "season", "season_type", "game_date", "athlete_id", "athlete_d
 EXTRA = ["starter", "athlete_position_abbreviation", "reason"]             # "reason" starts in 2012-13
 POSITIONS = {"G": 0, "F": 1, "C": 2}
 MAX_AGE, LATELY = 2, 14                           # days
+OVERNIGHT = "06:45"                              # UTC, about when the day's list is saved
 DOUBTFUL = "Day-To-Day"
 OUT_STATUSES = ("Out", "Suspension")
 
@@ -92,9 +94,31 @@ def read_schedule(path: Path) -> pd.DataFrame:
 
 
 def read_injuries(path: Path) -> pd.DataFrame:
-    i = pd.read_parquet(path, columns=["as_of_date", "team_id", "athlete_id", "athlete_display_name", "status", "detail_type"])
-    i["day"] = i.as_of_date.astype(str).str[:10]
-    return i.drop(columns="as_of_date")
+    """The saved lists. `told_at` is when each entry was last updated, which can be hours after midnight on the list's own day."""
+    i = pd.read_parquet(path, columns=["as_of_date", "team_id", "athlete_id", "athlete_display_name", "status", "detail_type", "injury_date"])
+    i["day"], i["told_at"] = i.as_of_date.astype(str).str[:10], pd.to_datetime(i.injury_date, utc=True, errors="coerce")
+    return i.drop(columns=["as_of_date", "injury_date"])
+
+
+def standing(injuries: pd.DataFrame, day: str, now: dt.datetime | None = None) -> pd.DataFrame:
+    """A day's list as it stood at a moment, by default when the overnight copy is saved.
+
+    Until December 2026 most lists were saved in the afternoon, after news a morning forecast couldn't have had. An entry
+    updated later than the moment goes back to what the list before said, or goes away if the player wasn't on it. When a
+    player came off a list isn't recorded, so he counts as off it from the start of that day."""
+    now = pd.Timestamp(now or f"{day}T{OVERNIGHT}+00:00")
+    today = injuries[injuries.day == day]
+    late = today.told_at > now
+    if not late.any():
+        return today
+    before = injuries[(injuries.day < day) & (injuries.day >= str(np.datetime64(day) - MAX_AGE))]
+    before = before[before.day == before.day.max()]
+    return pd.concat([today[~late], before[before.athlete_id.isin(today.athlete_id[late])].assign(day=day)], ignore_index=True)
+
+
+def known_by(injuries: pd.DataFrame, day: str, now: dt.datetime) -> pd.DataFrame:
+    """Every list before a day, and that day's as it stood at the moment. For lists read on the day itself this changes nothing."""
+    return pd.concat([injuries[injuries.day < day], standing(injuries, day, now)], ignore_index=True)
 
 
 def out_lists(injuries: pd.DataFrame) -> dict[str, set[int]]:
@@ -112,15 +136,22 @@ def list_for(lists: dict[str, set[int]], day: str, max_age: int = 2) -> tuple[st
 class News:
     """What the injury lists said, as of any day."""
 
-    def __init__(self, injuries: pd.DataFrame | None):
-        self.days: dict[str, dict[int, str]] = {}
-        if injuries is not None:
-            self.days = {day: dict(zip(g.athlete_id.astype(int), g.status)) for day, g in injuries.groupby("day")}
+    def __init__(self, injuries: pd.DataFrame | None, overnight: bool = False):
+        self.injuries, self.overnight = injuries, overnight
+        self.days = {} if injuries is None else self.said(injuries)
+
+    @staticmethod
+    def said(rows: pd.DataFrame) -> dict[str, dict[int, str]]:
+        return {day: dict(zip(g.athlete_id.astype(int), g.status)) for day, g in rows.groupby("day")}
 
     def on(self, day: str) -> tuple[str | None, dict[int, str], set[int]]:
-        """The newest list no more than two days old, and everyone on any list in the last two weeks. Never a later list."""
+        """The newest list no more than two days old, and everyone on any list in the last two weeks. Never a later list. With
+        `overnight`, the day's own list is cut back to what its overnight copy would have said."""
         oldest, back = str(np.datetime64(day) - MAX_AGE), str(np.datetime64(day) - LATELY)
         known = [d for d in self.days if oldest <= d <= day]
         if not known:
             return None, {}, set()
-        return max(known), self.days[max(known)], {p for d, who in self.days.items() if back <= d <= day for p in who}
+        newest = self.days[max(known)]
+        if self.overnight and max(known) == day:
+            newest = self.said(standing(self.injuries, day)).get(day, {})
+        return max(known), newest, {p for d, who in self.days.items() if back <= d < day for p in who} | set(newest)

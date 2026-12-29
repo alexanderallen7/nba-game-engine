@@ -85,6 +85,7 @@ tbody th { font-weight: 500; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 th:last-child, td:last-child { padding-right: 0; }
 .scroll { overflow-x: auto; }
+.scroll.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), rgba(0, 0, 0, .12)); mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), rgba(0, 0, 0, .12)); }
 .minutes, .log { width: 100%; }
 .minutes td, .minutes th { padding-top: .22rem; padding-bottom: .22rem; }
 .posted { margin-top: 1rem; }

@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from conftest import utc
 from test_live import morning
 
 from nbaengine import live, sources, v2, v3
@@ -59,7 +60,7 @@ def test_when_a_star_is_out_his_minutes_go_to_the_others(box, schedule, injuries
     made = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     side = made[0]["lineup"]["home"]["playing"]
     star, team = side[0][0], int(schedule[schedule.game_id == made[0]["game_id"]].home_id.iloc[0])
-    newest = injuries[injuries.day == day].iloc[:1].assign(athlete_id=star, team_id=team, status="Out")
+    newest = injuries[injuries.day == day].iloc[:1].assign(athlete_id=star, team_id=team, status="Out", told_at=pd.NaT)
     without = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, newest]), plays, frozen, players=False).made
     after = {p: m for p, _, m, _ in without[0]["lineup"]["home"]["playing"]}
     assert star not in after and abs(sum(after.values()) - 240) < 1
@@ -71,7 +72,7 @@ def test_day_to_day_lowers_a_players_chance_and_minutes(box, schedule, injuries,
     made = live.work_out(day, morning(day), box, schedule, injuries, plays, frozen, players=False).made
     p, _, m, c = made[0]["lineup"]["home"]["playing"][0]
     team = int(schedule[schedule.game_id == made[0]["game_id"]].home_id.iloc[0])
-    line = injuries[injuries.day == day].iloc[:1].assign(athlete_id=p, team_id=team, status="Day-To-Day")
+    line = injuries[injuries.day == day].iloc[:1].assign(athlete_id=p, team_id=team, status="Day-To-Day", told_at=pd.NaT)
     doubt = live.work_out(day, morning(day), box, schedule, pd.concat([injuries, line]), plays, frozen, players=False).made
     m2, c2 = next((m, c) for q, _, m, c in doubt[0]["lineup"]["home"]["playing"] if q == p)
     assert c > .9 and c2 < .7 and m2 < m - 5
@@ -103,6 +104,19 @@ def test_a_list_from_after_the_game_day_is_never_read():
     assert news.on("2026-11-12") == ("2026-11-12", {3: "Out"}, {1, 2, 3})
     assert news.on("2026-11-14")[2] == {1, 2, 3}                        # the 1st is thirteen days back
     assert sources.News(None).on("2026-11-12") == (None, {}, set())
+
+
+def test_an_old_list_is_put_back_to_how_it_stood_overnight():
+    """Saved in the afternoon: one player ruled out before the overnight copy, one after it, and one upgraded after it."""
+    at = lambda *text: pd.to_datetime(list(text), utc=True)
+    t = pd.DataFrame({"day": ["2026-11-10"] * 3 + ["2026-11-11"] * 3, "athlete_id": [1, 2, 4, 1, 3, 2], "status": ["Out", "Out", "Out", "Out", "Out", "Day-To-Day"],
+                      "told_at": at("2026-11-09T22:00Z", "2026-11-09T22:00Z", "2026-11-09T22:00Z", "2026-11-11T02:00Z", "2026-11-11T21:00Z", "2026-11-11T18:00Z")})
+    assert sources.News(t, overnight=True).on("2026-11-11") == ("2026-11-11", {1: "Out", 2: "Out"}, {1, 2, 4})
+    assert sources.News(t).on("2026-11-11")[1] == {1: "Out", 3: "Out", 2: "Day-To-Day"}
+    assert sources.News(t, overnight=True).on("2026-11-12")[1] == {1: "Out", 3: "Out", 2: "Day-To-Day"}      # a day later all of it is known
+    noon = sources.known_by(t, "2026-11-11", utc("2026-11-11T19:00:00"))
+    assert sources.News(noon).on("2026-11-11")[1] == {1: "Out", 2: "Day-To-Day"}
+    assert len(sources.known_by(t, "2026-11-11", utc("2026-11-11T22:00:00"))) == 6
 
 
 def test_the_columns_line_up(walked):

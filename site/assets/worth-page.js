@@ -1,7 +1,7 @@
 /* The player page: pick a game, sit a player or bring one back, and watch the forecast move. worth.js does the arithmetic. */
 (function () {
   "use strict";
-  var room = document.getElementById("tool"), names = JSON.parse(document.getElementById("teams").textContent), data, game, moves = {};
+  var room = document.getElementById("tool"), names = JSON.parse(document.getElementById("teams").textContent), data, game, moves = {}, gone = false;
   var $ = function (id) { return document.getElementById(id); };
   var team = function (abbr) { return names[abbr] || abbr; };
 
@@ -68,8 +68,8 @@
     $("away-title").textContent = team(game.away);
     $("home-p").textContent = p + "%";
     $("away-p").textContent = 100 - p + "%";
-    $("home-p").classList.toggle("up", r.p >= 0.5);
-    $("away-p").classList.toggle("up", r.p < 0.5);
+    $("home-p").classList.toggle("up", p > 50);
+    $("away-p").classList.toggle("up", p < 50);
     $("ball").style.transform = "translate(" + (5.25 + 83.5 * r.p) + "px, 8px)";
     $("was").setAttribute("transform", "translate(" + (5.25 + 83.5 * game.p_home) + " 8)");
     $("was").style.opacity = moved ? 1 : 0;
@@ -77,14 +77,16 @@
     var out = [], back = [];
     game.sides.forEach(function (s) { s.players.forEach(function (x) { if (moves[x.id] === "out") out.push(x.name); if (moves[x.id] === "in") back.push(x.name); }); });
     var first = out.length ? "Without " + list(out) + (back.length ? " and with " + list(back) : "") : "With " + list(back), up = d > 0 ? game.home : game.away;
-    $("says").textContent = !moved ? "This is the posted forecast. Sit somebody to see what changes."
-      : first + ", " + (Math.abs(d) < 0.05 ? "the forecast barely moves." : "the margin moves " + round(Math.abs(d), 1) + " points toward the " + team(up) + ", whose chance goes from " + (d > 0 ? was : 100 - was) + "% to " + (d > 0 ? p : 100 - p) + "%.");
+    $("says").textContent = !moved ? (gone ? "The game in that link isn't on this page any more, so here's another one. " : "") + "This is the posted forecast. Sit somebody to see what changes."
+      : first + ", " + (Math.abs(d) < 0.05 ? "the forecast barely moves." : p === was ? "the margin moves " + round(Math.abs(d), 1) + " points toward the " + team(up) + ", too little to change the percentages." : "the margin moves " + round(Math.abs(d), 1) + " points toward the " + team(up) + ", whose chance goes from " + (d > 0 ? was : 100 - was) + "% to " + (d > 0 ? p : 100 - p) + "%.");
     $("reset").hidden = !moved;
     sides(r);
   }
 
   function pick(id, keep) {
-    game = data.games.filter(function (g) { return String(g.game_id) === String(id); })[0] || data.games[0];
+    game = data.games.filter(function (g) { return String(g.game_id) === String(id); })[0];
+    gone = Boolean(id) && !game;
+    game = game || data.games[0];
     moves = {};
     if (keep) game.sides.forEach(function (s) { s.players.forEach(function (p) { if (keep[p.id]) moves[p.id] = keep[p.id]; }); });
     $("game").value = game.game_id;

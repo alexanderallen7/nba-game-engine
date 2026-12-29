@@ -15,7 +15,8 @@ from . import config
 ABOUT = {
     "history": "every step from my first model to the line, on past games with a closing moneyline. Each season was forecast by models that saw only earlier seasons",
     "told": "the same measures on the later part of history, where the box scores say who was available",
-    "check": "the same measures on three seasons held back until the model was fixed. The line is the point spread",
+    "check": "the same measures on three later seasons that no setting was picked on. The plan logs each look at them. The line is the point spread",
+    "seasons": "one season at a time, against the line",
     "season": "the same measures on this season, worked out before the live record began",
     "live": "the live record. The scheduled job recomputes these on every run",
     "total": "expected totals, on past games with a closing total",
@@ -23,7 +24,7 @@ ABOUT = {
     "compare": "one version against another on the same games. A gain above zero means the second one was better",
     "where": "how far the forecasts were from the line in different kinds of games. The gap is in Brier score, and above zero means the line was better",
     "simulator": "the simulated games against real ones",
-    "sitting": "games where a regular sat out",
+    "sitting": "games where at least one regular sat out",
     "listed": "players on the injury list, or missing without being on it",
     "floor": "working out who was on the court from the play-by-play",
     "tried": "how many ideas were tried and kept",
