@@ -191,6 +191,47 @@ On history this can use rest, back-to-backs, recent minutes and who was missing 
 list can only be tested on this season, and the site will say so. A minutes model has to beat the
 moving average on average miss in minutes, and then pass section 4's rule on games.
 
+**The minutes model for version 2** (added December 28, 2026, before any of it was built)
+
+*What's wrong.* Version 1 gives players who usually play 32 minutes or more an average of 30.1 this
+season. When they play, they get 33.5. It spreads minutes over everyone who played in the last five
+games, about 13 players a team, and scales them all by the same amount.
+
+*Two parts.* The chance a player gets in, and his minutes if he does. Both use only earlier games: his
+recent and usual minutes, starts, games missed, rest, how lopsided the game looks, and how many usual
+minutes are missing from his team and from his position. The two are multiplied and then adjusted so
+the team adds up to 240, with bench players able to rise more than starters who are near the most
+anyone plays.
+
+*Three lineups.*
+
+| Lineup | Who is in it | Seasons |
+|---|---|---|
+| Guess | Everyone listed in the team's last box score. The chance covers injuries too. Known before tip | All |
+| Told | Everyone available that night: he played, or the coach kept him out. Known only afterward. It stands in for a perfect injury list, and it's what the live model learns from | 2012-13 on, when the files start giving reasons |
+| List | Everyone recently available and not on that morning's list | This season only |
+
+*Measures, fixed now.*
+
+- **Minutes on the wrong player:** half the sum of the differences between expected and actual minutes
+  over everyone on a team, averaged over team-games. Out of 240, lower is better.
+- **Star minutes:** players who usually play 32 or more. When they play, the average expected minutes
+  should be within 1 minute of the average they got.
+
+*Choices on the settings seasons.* Straight-line models or gradient boosting, and scaling or the
+adjustment above, by minutes on the wrong player with the guess lineup. The simpler one is kept unless
+the other puts at least 1 fewer minute on the wrong player.
+
+*The decision.* Version 2 replaces version 1 if, on the settings seasons, it beats version 1 on minutes
+on the wrong player with both the guess and the told lineups, star minutes pass, and neither the Brier
+score nor the margin miss gets worse with either lineup. This is looser than section 4 on purpose: the
+page shows these minutes to readers, so they should be right even if the forecasts barely move. **I can
+say the forecasts got better only if section 4's own rule passes with the guess lineup.** Then it gets
+one look at the check seasons.
+
+This season is used for the parts that need a list: which players count as recently available, and how
+often a day-to-day player gets in.
+
 **The simulator.** One set of simulated games gives the win probability, the margin and the total, so
 they agree with each other. It passes if, on the settings seasons, the forecast chance that the home
 team wins by more than k points is within 2 percentage points of what happened, for every k from -15
@@ -236,3 +277,4 @@ If a result looks too good, I assume it saw the future and look for that first.
 | Dec 28, 2026 | Section 7: version 1 is checked against section 2 in two steps. With the rough model's own rules the code matches every number. With section 3's rule on All-Star games applied, one number moves in the last digit: the last-lineup Brier score is 0.2091 and not 0.2090 | The rough model counted 22 All-Star games as real games. Section 3 leaves them out | Yes |
 | Dec 28, 2026 | Section 7: the total gives half weight to games 100 games back | It had the lowest average miss of the four on the settings seasons, 14.86 points against 14.94 for the worst | Picked by the rule in section 7 |
 | Dec 28, 2026 | History is now walked a day at a time. Every game of a day is written down before any of that day's results are added | A look-ahead I found by forecasting this whole season the live way and comparing. A player who changed teams and played in the afternoon was already off his old team's evening lineup. It touched 1 of this season's 478 games and moved one published number, in its last digit | Yes |
+| Dec 28, 2026 | Section 8 gains a minutes model, with its measures and its decision rule. The live record will start with whichever version passes, and has not started yet | Version 1's star minutes are too low to publish | Before any result from the new model. After measuring version 1's error |
