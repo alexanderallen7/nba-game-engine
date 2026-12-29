@@ -10,11 +10,13 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from . import config, sources, v1
-from .book import RECENT, Book
+from . import config, sources, v1, v2
+from .book import ELO_START, RECENT, Book
 from .ledger import CUTOFF, Ledger, stamp
+from .minutes import Habits, expect
 
 FORECAST_TYPES = (config.REGULAR, config.PLAYOFF, config.PLAY_IN)
+SHOWN_MINUTES = 3                                # the page leaves out players expected for less
 SHOWN_OUT = 10.0                                 # a player listed out is named when he usually plays this many minutes
 
 
@@ -22,21 +24,25 @@ class State(NamedTuple):
     """Everything known on the morning of a day."""
     model: dict
     book: Book
+    habits: Habits
     level: np.ndarray            # the league's recent average total, then the 14 summed stats
     names: dict[int, str]
     results_through: str         # the latest day with box scores
     seen: set[int]               # games whose box scores are in
 
 
-def state_on(day: str, box: pd.DataFrame, model: dict, book: Book) -> State:
+def state_on(day: str, box: pd.DataFrame, model: dict, book: Book, habits: Habits) -> State:
     """The frozen ratings, moved on through this season's games before a day. Nothing from the day itself gets in."""
     box = box[box.day < pd.Timestamp(day)]
     book.new_season(model["season"])
-    rows, book = v1.replay([box], None, book)
+    habits.new_season()
+    games, rows, book, habits = v2.gather([box], None, book, habits)
+    a = v2.lineup(rows, "played")
+    games = v2.with_sums(games, {"played": v2.summed(rows, a, expect(model["minutes"]["played"], a.x, a.side)[1], 2 * len(games))})
     level = v1.Level(model["half_life"], model["level"]["weight"], np.array(model["level"]["sums"]))
-    level.add(rows[v1.level_columns("played")].to_numpy(float))
+    level.add(games[v1.level_columns("played")].to_numpy(float))
     names = dict(zip(box.athlete_id.astype(int), box.athlete_display_name))
-    return State(model, book, level.now(), names, str(box.day.max())[:10] if len(box) else "", set(box.game_id.astype(int)))
+    return State(model, book, habits, level.now(), names, str(box.day.max())[:10] if len(box) else "", set(box.game_id.astype(int)))
 
 
 def last_played(schedule: pd.DataFrame, day: str) -> dict[int, np.datetime64]:
@@ -46,9 +52,25 @@ def last_played(schedule: pd.DataFrame, day: str) -> dict[int, np.datetime64]:
     return {int(t): np.datetime64(d) for t, d in both.groupby("team").day.max().items()}
 
 
-def lineup_of(state: State, team: int, players: list[int], minutes: np.ndarray, out: list[tuple[str, str]]) -> dict:
-    who = sorted(zip(players, minutes), key=lambda x: (-x[1], x[0]))
-    return {"playing": [[int(p), state.names.get(p, str(p)), round(float(m), 1)] for p, m in who], "out": [list(x) for x in out]}
+def lineup_of(state: State, players: np.ndarray, minutes: np.ndarray, chance: np.ndarray, out: list[tuple[str, str]]) -> dict:
+    """Each player's expected minutes, and the chance he gets in, most minutes first."""
+    who = sorted(zip(players.tolist(), minutes, chance), key=lambda x: (-x[1], x[0]))
+    return {"playing": [[p, state.names.get(p, str(p)), round(float(m), 1), round(float(c), 2)] for p, m, c in who], "out": [list(x) for x in out]}
+
+
+def side_of(state: State, us: int, them: int, home: bool, rest: int, playoffs: bool, day: np.datetime64, news: tuple) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """One team's summed stats, players, expected minutes and chances. Without a list, or with fewer than five players
+    left on one, it works from the team's last box score."""
+    sheet = v2.Sheet()
+    sheet.add(state.book, state.habits, us, them, home, rest, playoffs, day, news)
+    rows, fits = sheet.rows(), state.model["minutes"]
+    a = v2.lineup(rows, "list")
+    if len(a.at) >= 5:
+        chance, minutes = v2.with_list(rows, a, fits["told"], state.model["listed"])
+    else:
+        a = v2.lineup(rows, "last")
+        chance, minutes = expect(fits["last"], a.x, a.side)
+    return v2.summed(rows, a, minutes, 1)[0], rows.player[a.at], minutes, chance
 
 
 def outs(state: State, injuries: pd.DataFrame | None, list_day: str | None, team: int) -> list[tuple[str, str]]:
@@ -63,19 +85,17 @@ def outs(state: State, injuries: pd.DataFrame | None, list_day: str | None, team
     return [(r.athlete_display_name, "Suspended" if r.status == "Suspension" else str(r.detail_type or "Out")) for r in named]
 
 
-def forecast(state: State, game, day: str, rest_from: dict, injuries: pd.DataFrame | None, list_day: str | None, out: set[int] | None) -> dict:
+def forecast(state: State, game, day: str, rest_from: dict, injuries: pd.DataFrame | None, news: tuple) -> dict:
     """One game's forecast, from the ratings on the morning of the day and the injury list."""
-    b, date, sides = state.book, np.datetime64(day), []
-    kind = "list" if out is not None else "last"
-    for team in (int(game.home_id), int(game.away_id)):
-        players = b.available(team, out) if out is not None else b.last_lineup(team)
-        if len(players) < 5:
-            players = b.last_lineup(team)
-        side = b.side(players) if players else None
-        stats = side.stats if side else v1.PRIOR * v1.TEAM_MINUTES
-        sides.append((stats, b.rest(team, date, rest_from.get(team)), lineup_of(state, team, players, side.minutes if side else np.array([]), outs(state, injuries, list_day, team))))
+    b, date, sides, list_day = state.book, np.datetime64(day), [], news[0]
+    kind = "list" if list_day else "last"
+    home, away = int(game.home_id), int(game.away_id)
+    for us, them in ((home, away), (away, home)):
+        rest = b.rest(us, date, rest_from.get(us))
+        stats, *who = side_of(state, us, them, us == home, rest, game.season_type == config.PLAYOFF, date, news)
+        sides.append((stats, rest, lineup_of(state, *who, outs(state, injuries, list_day, us))))
     (h, rest_h, lineup_h), (a, rest_a, lineup_a) = sides
-    team_inputs = [b.elo.get(int(game.home_id), 1500.0) - b.elo.get(int(game.away_id), 1500.0), rest_h, rest_a, int(rest_h == 1), int(rest_a == 1)]
+    team_inputs = [b.elo.get(home, ELO_START) - b.elo.get(away, ELO_START), rest_h, rest_a, int(rest_h == 1), int(rest_a == 1)]
     m = state.model["played" if kind == "list" else "last"]
     x = np.array([*team_inputs, *(h - a)])
     total = state.level[0] + float(v1.apply(m["total"], np.array([*(h + a - state.level[1:]), rest_h + rest_a, team_inputs[3] + team_inputs[4]]), "margin"))
@@ -105,18 +125,18 @@ def slate(schedule: pd.DataFrame, day: str) -> pd.DataFrame:
     return schedule[(schedule.day == day) & schedule.season_type.isin(FORECAST_TYPES) & ~schedule.off]
 
 
-def work_out(day: str, now: dt.datetime, box: pd.DataFrame, schedule: pd.DataFrame, injuries: pd.DataFrame | None, model: dict, book: Book) -> tuple[list[dict], int, str | None, int, State]:
+def work_out(day: str, now: dt.datetime, box: pd.DataFrame, schedule: pd.DataFrame, injuries: pd.DataFrame | None, model: dict, book: Book, habits: Habits) -> tuple[list[dict], int, str | None, int, State]:
     """The day's forecasts, without storing anything: the forecasts, how many games it's too late for, the list used, and
     how many of the last few days' games have no box score yet."""
-    state = state_on(day, box, model, book)
-    list_day, out = sources.list_for(sources.out_lists(injuries), day) if injuries is not None else (None, None)
+    state = state_on(day, box, model, book, habits)
+    news = sources.News(injuries).on(day)
     rest_from = last_played(schedule, day)
     near = str(np.datetime64(day) - 3)
     waiting = schedule[(schedule.day < day) & (schedule.day >= near) & ~schedule.off & schedule.season_type.isin((config.REGULAR, config.PLAYOFF)) & ~schedule.game_id.isin(state.seen)]
     games = slate(schedule, day)
     open_ = games[games.tip >= pd.Timestamp(now + CUTOFF)]
-    made = [{**forecast(state, g, day, rest_from, injuries, list_day, out), "results_missing": len(waiting)} for g in open_.itertuples()]
-    return made, len(games) - len(open_), list_day, len(waiting), state
+    made = [{**forecast(state, g, day, rest_from, injuries, news), "results_missing": len(waiting)} for g in open_.itertuples()]
+    return made, len(games) - len(open_), news[0], len(waiting), state
 
 
 def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = config.MODELS, note: str = "") -> dict:
@@ -132,8 +152,8 @@ def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = 
         injuries = sources.read_injuries(paths["injuries"])
     else:
         notes.append("no injury file")
-    model, book = v1.load_model(models)
-    made, late, list_day, waiting, state = work_out(day, now, box, schedule, injuries, model, book)
+    model, book, habits = v2.load_model(models)
+    made, late, list_day, waiting, state = work_out(day, now, box, schedule, injuries, model, book, habits)
     book_.begin(now)
     added, same = book_.publish(now, made)
     ends, odd = finals(schedule, box, now)

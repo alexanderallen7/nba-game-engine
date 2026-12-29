@@ -4,10 +4,10 @@
 <div class="side">
   <h3>{{ team }}</h3>
   <table class="minutes">
-    <thead><tr><th scope="col">Player</th><th scope="col" class="num">Minutes</th></tr></thead>
+    <thead><tr><th scope="col">Player</th><th scope="col" class="num">Plays</th><th scope="col" class="num">Minutes</th></tr></thead>
     <tbody>
-    {% for id, name, m in lineup.playing %}
-    <tr><td>{{ name }}</td><td class="num">{{ f("l.%s.%s.%d"|format(n, where, loop.index0), "0") }}</td></tr>
+    {% for id, name, m, chance in lineup.playing if m >= shown_minutes %}
+    <tr><td>{{ name }}</td><td class="num">{{ f("l.%s.%s.%d.chance"|format(n, where, loop.index0), "pct") }}</td><td class="num">{{ f("l.%s.%s.%d.minutes"|format(n, where, loop.index0), "0") }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -52,7 +52,7 @@
         <tbody>
         {% for x in g.forecasts %}
         {% set l = leader(x, teams) %}
-        <tr><td>{{ clock(x.made_at) }}</td><td class="num">{{ f("f.%s.p_home"|format(x.n), "pct") }}</td><td class="num">{% if l.m_team %}{{ g.home if l.m_team == home else g.away }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td><td>{% if x.list_day %}{{ short_date(x.list_day) }}{% else %}None. Uses last game's lineup{% endif %}</td><td><code data-id>{{ x.hash[:10] }}</code></td></tr>
+        <tr><td>{{ clock(x.made_at) }}</td><td class="num">{{ f("f.%s.p_home"|format(x.n), "pct") }}</td><td class="num">{% if l.m_team %}{{ g.home if l.m_team == home else g.away }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td><td>{% if x.list_day %}{{ short_date(x.list_day) }}{% else %}None. Uses the last box score{% endif %}</td><td><code data-id>{{ x.hash[:10] }}</code></td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -68,7 +68,7 @@
 </article>
 {% endfor %}
 </div>
-<p class="source">Minutes in version 1 are spread over everyone who played in a team's last few games, so stars read low. <a href="methods.html#lineups">How lineups are set</a></p>
+<p class="source">Under each game's lineups, "Plays" is the chance that a player gets in. His minutes already allow for that chance, so a doubtful starter shows fewer than he'd get if he plays. Players expected for under {{ c("live.SHOWN_MINUTES") }} minutes aren't listed. <a href="methods.html#lineups">How lineups are set</a></p>
 {% elif slate %}
 <p>There are no games today.{% if slate.next %} The next ones are on {{ long_date(slate.next.date) }}, and their forecasts go up that morning.{% endif %}</p>
 {% else %}

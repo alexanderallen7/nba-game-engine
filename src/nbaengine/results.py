@@ -13,7 +13,7 @@ from pathlib import Path
 from . import config
 
 ABOUT = {"history": "forecasts made season by season, on games with a closing line", "season": "this season before the live record began",
-         "live": "the live record. The scheduled job recomputes these on every run", "total": "expected totals", "model": "what the frozen model was fit on",
+         "live": "the live record. The scheduled job recomputes these on every run", "total": "expected totals", "minutes": "how good each version's expected minutes are", "compare": "version 2 against version 1 on the same games", "listed": "players on the injury list, or missing without being on it", "model": "what the frozen model was fit on",
          "data": "what was read"}
 
 

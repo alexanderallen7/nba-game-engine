@@ -16,14 +16,14 @@ SCHEDULED = "2026-11-20"                         # schedule through this one
 def main() -> None:
     HERE.mkdir(exist_ok=True)
     names = {k: Path(v).name for k, v in sources.files(config.SEASON).items()}
-    box = pd.read_parquet(config.RAW / names["box"], columns=sources.BOX)
+    box = pd.read_parquet(config.RAW / names["box"], columns=[*sources.BOX, *sources.EXTRA])
     box[pd.to_datetime(box.game_date) <= LAST].to_parquet(HERE / names["box"], index=False)
     s = pd.read_parquet(config.RAW / names["schedule"])
     keep = ["game_id", "season", "season_type", "date", "status_type_name", "status_type_completed", "neutral_site", "home_id", "away_id", "home_abbreviation", "away_abbreviation",
             "home_display_name", "away_display_name", "home_score", "away_score"]
     s[s.game_date.astype(str) <= SCHEDULED][keep].to_parquet(HERE / names["schedule"], index=False)
     i = pd.read_parquet(config.RAW / names["injuries"], columns=["as_of_date", "team_id", "athlete_id", "athlete_display_name", "status", "detail_type"])
-    i[i.as_of_date.astype(str).between("2026-10-18", LAST)].to_parquet(HERE / names["injuries"], index=False)
+    i[i.as_of_date.astype(str).between("2026-10-01", LAST)].to_parquet(HERE / names["injuries"], index=False)
     g = pd.read_parquet(config.WORK / "games.parquet")
     g = g[(g.season == config.SEASON) & (g.day <= LAST)]
     g[["game_id", "day", "p_elo", "m_elo", "p_list", "m_list", "t_list", "level", "elo", "rest_h", "rest_a"]].to_csv(HERE / "from_history.csv", index=False, lineterminator="\n")

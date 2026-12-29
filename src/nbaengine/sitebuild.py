@@ -22,13 +22,14 @@ from markupsafe import Markup, escape
 
 from . import config, record
 from .ledger import CUTOFF, Ledger, in_time, when
+from .live import SHOWN_MINUTES
 from .results import clean, load_all
 
 NAME, URL, REPO = "NBA Game Engine", "https://alexanderallen7.github.io/nba-game-engine/", "https://github.com/alexanderallen7/nba-game-engine"
 PAGES = [("index.html", "Tonight"), ("record.html", "Record"), ("line.html", "Against the closing line"), ("methods.html", "Methods")]
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 ALLOWED = [rf"\b(?:{MONTHS}) \d{{1,2}}(?:, \d{{4}})?\b", r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b", r"\b\d{1,2}:\d\d [AP]M\b", r"\b20[012]\d-\d\d\b", r"\b20[012]\d\b",
-           r"\b95% range\b", r"\bCC BY 4\.0\b", r"\bSHA-256\b", r"\b[Vv]ersion 1\b", r"\bPhiladelphia 76ers\b"]
+           r"\b95% range\b", r"\bCC BY 4\.0\b", r"\bSHA-256\b", r"\b[Vv]ersion [12]\b", r"\bPhiladelphia 76ers\b"]
 BANNED = re.compile("[\u2014\u2013]|" + r"\b(?:beats? (?:vegas|the market|the line)|edge|edges|locks?|winning bets?|best bets?|wagers?)\b", re.IGNORECASE)
 
 
@@ -53,7 +54,7 @@ class Facts:
     """Values read straight from the ledger files, by a short address:
 
       f.12.p_home            forecast 12's column
-      l.12.home.0            minutes of the first player in forecast 12's home lineup
+      l.12.home.0.minutes    expected minutes of the first player in forecast 12's home lineup, or .chance, that he gets in
       g.401910211.2026-12-29.home_score, .margin_miss, .total_miss, .margin, .total      a finished game
     """
 
@@ -66,7 +67,7 @@ class Facts:
         if kind == "f":
             return self.ledger.forecasts[int(rest[0]) - 1][rest[1]]
         if kind == "l":
-            return self.ledger.lineups[self.ledger.forecasts[int(rest[0]) - 1]["lineup"]][rest[1]]["playing"][int(rest[2])][2]
+            return self.ledger.lineups[self.ledger.forecasts[int(rest[0]) - 1]["lineup"]][rest[1]]["playing"][int(rest[2])][{"minutes": 2, "chance": 3}[rest[3]]]
         g = self.games[rest[0], rest[1]]
         if rest[2] in ("margin_miss", "total_miss"):
             what = rest[2].split("_")[0]
@@ -217,7 +218,7 @@ def build(folder: Path = config.LIVE, out: Path = config.OUT, results: Path = co
     env = Environment(loader=FileSystemLoader(config.SITE / "templates"), undefined=StrictUndefined, autoescape=True, trim_blocks=True, lstrip_blocks=True)
     env.globals.update(ctx, r=r, f=lambda ref, how="text": span("f", ref, how, shown(facts.value(ref), how)), c=lambda name, how="0": span("c", name, how, shown(setting(name), how)),
                        has=lambda key: key in registry, value=lambda key: registry[key]["value"], clock=clock, long_date=long_date, short_date=short_date, eastern_day=lambda t: eastern(t).strftime("%Y-%m-%d"),
-                       leader=leader, float=float, pages=PAGES, site_name=NAME, url=URL, repo=REPO)
+                       leader=leader, float=float, pages=PAGES, shown_minutes=SHOWN_MINUTES, site_name=NAME, url=URL, repo=REPO)
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(config.SITE / "assets", out / "assets")
     for name, title in PAGES:

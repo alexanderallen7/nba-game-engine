@@ -1,4 +1,334 @@
 {
+ "compare.check.last.brier.gain": {
+  "note": "Brier score, how much lower version 2's is, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.00035",
+  "value": 0.0003450803202904466
+ },
+ "compare.check.last.brier.high": {
+  "note": "Brier score, top of its 95% range, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.00071",
+  "value": 0.000714581173097785
+ },
+ "compare.check.last.brier.low": {
+  "note": "Brier score, bottom of its 95% range, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "-0.00003",
+  "value": -2.955712982580162e-05
+ },
+ "compare.check.last.brier.v1": {
+  "note": "Brier score, version 1, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.2081",
+  "value": 0.20810165095627606
+ },
+ "compare.check.last.brier.v2": {
+  "note": "Brier score, version 2, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.2078",
+  "value": 0.2077565706359856
+ },
+ "compare.check.last.games": {
+  "note": "games: players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "3,944",
+  "value": 3944
+ },
+ "compare.check.last.margin.gain": {
+  "note": "average miss on the margin, how much lower version 2's is, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.010",
+  "value": 0.009668241108908154
+ },
+ "compare.check.last.margin.high": {
+  "note": "average miss on the margin, top of its 95% range, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.024",
+  "value": 0.024156446094221046
+ },
+ "compare.check.last.margin.low": {
+  "note": "average miss on the margin, bottom of its 95% range, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "-0.005",
+  "value": -0.004737789999684048
+ },
+ "compare.check.last.margin.v1": {
+  "note": "average miss on the margin, version 1, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "11.12",
+  "value": 11.11887175529126
+ },
+ "compare.check.last.margin.v2": {
+  "note": "average miss on the margin, version 2, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "11.11",
+  "value": 11.109203514182349
+ },
+ "compare.check.told.brier.gain": {
+  "note": "Brier score, how much lower version 2's is, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.00123",
+  "value": 0.0012271585586649118
+ },
+ "compare.check.told.brier.high": {
+  "note": "Brier score, top of its 95% range, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.00195",
+  "value": 0.0019504577985551403
+ },
+ "compare.check.told.brier.low": {
+  "note": "Brier score, bottom of its 95% range, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.00050",
+  "value": 0.0005011579528300317
+ },
+ "compare.check.told.brier.v1": {
+  "note": "Brier score, version 1, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.2059",
+  "value": 0.20592697903307594
+ },
+ "compare.check.told.brier.v2": {
+  "note": "Brier score, version 2, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.2047",
+  "value": 0.20469982047441102
+ },
+ "compare.check.told.games": {
+  "note": "games: players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "3,897",
+  "value": 3897
+ },
+ "compare.check.told.margin.gain": {
+  "note": "average miss on the margin, how much lower version 2's is, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.055",
+  "value": 0.055220004236487645
+ },
+ "compare.check.told.margin.high": {
+  "note": "average miss on the margin, top of its 95% range, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.080",
+  "value": 0.08021553559553607
+ },
+ "compare.check.told.margin.low": {
+  "note": "average miss on the margin, bottom of its 95% range, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "0.030",
+  "value": 0.030281293242637414
+ },
+ "compare.check.told.margin.v1": {
+  "note": "average miss on the margin, version 1, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "11.07",
+  "value": 11.0671498996041
+ },
+ "compare.check.told.margin.v2": {
+  "note": "average miss on the margin, version 2, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "11.01",
+  "value": 11.011929895367613
+ },
+ "compare.season.list.brier.gain": {
+  "note": "Brier score, how much lower version 2's is, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.00167",
+  "value": 0.0016656161265806103
+ },
+ "compare.season.list.brier.high": {
+  "note": "Brier score, top of its 95% range, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.00383",
+  "value": 0.0038345349403720334
+ },
+ "compare.season.list.brier.low": {
+  "note": "Brier score, bottom of its 95% range, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "-0.00052",
+  "value": -0.0005226257872457835
+ },
+ "compare.season.list.brier.v1": {
+  "note": "Brier score, version 1, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.2186",
+  "value": 0.21860219571997808
+ },
+ "compare.season.list.brier.v2": {
+  "note": "Brier score, version 2, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.2169",
+  "value": 0.21693657959339746
+ },
+ "compare.season.list.games": {
+  "note": "games: this season with that morning's injury list",
+  "source": "study.run",
+  "text": "478",
+  "value": 478
+ },
+ "compare.season.list.margin.gain": {
+  "note": "average miss on the margin, how much lower version 2's is, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.047",
+  "value": 0.04720073081871025
+ },
+ "compare.season.list.margin.high": {
+  "note": "average miss on the margin, top of its 95% range, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "0.130",
+  "value": 0.1295992401795766
+ },
+ "compare.season.list.margin.low": {
+  "note": "average miss on the margin, bottom of its 95% range, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "-0.033",
+  "value": -0.03336781022795348
+ },
+ "compare.season.list.margin.v1": {
+  "note": "average miss on the margin, version 1, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "11.17",
+  "value": 11.173862925258119
+ },
+ "compare.season.list.margin.v2": {
+  "note": "average miss on the margin, version 2, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "11.13",
+  "value": 11.126662194439412
+ },
+ "compare.settings.last.brier.gain": {
+  "note": "Brier score, how much lower version 2's is, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00030",
+  "value": 0.00029975475365479157
+ },
+ "compare.settings.last.brier.high": {
+  "note": "Brier score, top of its 95% range, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00050",
+  "value": 0.000496165074956136
+ },
+ "compare.settings.last.brier.low": {
+  "note": "Brier score, bottom of its 95% range, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00011",
+  "value": 0.00010906240802937607
+ },
+ "compare.settings.last.brier.v1": {
+  "note": "Brier score, version 1, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.2102",
+  "value": 0.21019900581643086
+ },
+ "compare.settings.last.brier.v2": {
+  "note": "Brier score, version 2, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.2099",
+  "value": 0.20989925106277607
+ },
+ "compare.settings.last.games": {
+  "note": "games: players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "17,818",
+  "value": 17818
+ },
+ "compare.settings.last.margin.gain": {
+  "note": "average miss on the margin, how much lower version 2's is, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.011",
+  "value": 0.011096496120107232
+ },
+ "compare.settings.last.margin.high": {
+  "note": "average miss on the margin, top of its 95% range, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.017",
+  "value": 0.01715070328503942
+ },
+ "compare.settings.last.margin.low": {
+  "note": "average miss on the margin, bottom of its 95% range, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.005",
+  "value": 0.0051746743647286845
+ },
+ "compare.settings.last.margin.v1": {
+  "note": "average miss on the margin, version 1, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "9.83",
+  "value": 9.83149049935515
+ },
+ "compare.settings.last.margin.v2": {
+  "note": "average miss on the margin, version 2, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "9.82",
+  "value": 9.820394003235045
+ },
+ "compare.settings.told.brier.gain": {
+  "note": "Brier score, how much lower version 2's is, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00064",
+  "value": 0.0006356315988330344
+ },
+ "compare.settings.told.brier.high": {
+  "note": "Brier score, top of its 95% range, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00095",
+  "value": 0.0009487739707458746
+ },
+ "compare.settings.told.brier.low": {
+  "note": "Brier score, bottom of its 95% range, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.00032",
+  "value": 0.00032360323760197206
+ },
+ "compare.settings.told.brier.v1": {
+  "note": "Brier score, version 1, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.2115",
+  "value": 0.21149848185334738
+ },
+ "compare.settings.told.brier.v2": {
+  "note": "Brier score, version 2, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.2109",
+  "value": 0.21086285025451432
+ },
+ "compare.settings.told.games": {
+  "note": "games: players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "12,649",
+  "value": 12649
+ },
+ "compare.settings.told.margin.gain": {
+  "note": "average miss on the margin, how much lower version 2's is, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.030",
+  "value": 0.02952590205171892
+ },
+ "compare.settings.told.margin.high": {
+  "note": "average miss on the margin, top of its 95% range, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.040",
+  "value": 0.03958357210093542
+ },
+ "compare.settings.told.margin.low": {
+  "note": "average miss on the margin, bottom of its 95% range, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "0.019",
+  "value": 0.019378027560565853
+ },
+ "compare.settings.told.margin.v1": {
+  "note": "average miss on the margin, version 1, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "10.01",
+  "value": 10.012313559119002
+ },
+ "compare.settings.told.margin.v2": {
+  "note": "average miss on the margin, version 2, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "9.98",
+  "value": 9.982787657067282
+ },
  "data.box_rows": {
   "note": "player lines of box scores read, 2007-08 to this season",
   "source": "study.run",
@@ -8,8 +338,8 @@
  "history.disagree": {
   "note": "games where the win probability and the expected margin favored different teams",
   "source": "study.run",
-  "text": "2.5%",
-  "value": 0.0250248678079682
+  "text": "2.7%",
+  "value": 0.027066645725354666
  },
  "history.moneyline.elo.auc": {
   "note": "AUC, Elo and rest, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
@@ -36,22 +366,22 @@
   "value": 15891
  },
  "history.moneyline.last.auc": {
-  "note": "AUC, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "note": "AUC, players, from the team's last box score, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
   "text": "0.720",
-  "value": 0.7196099875775687
+  "value": 0.7202558342874201
  },
  "history.moneyline.last.brier": {
-  "note": "Brier score, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "note": "Brier score, players, from the team's last box score, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
-  "text": "0.2091",
-  "value": 0.20905126034776197
+  "text": "0.2089",
+  "value": 0.20887892548252793
  },
  "history.moneyline.last.margin": {
-  "note": "average miss on the margin in points, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "note": "average miss on the margin in points, players, from the team's last box score, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
   "text": "9.76",
-  "value": 9.763448466210855
+  "value": 9.758078169292945
  },
  "history.moneyline.line.auc": {
   "note": "AUC, the closing line, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
@@ -75,22 +405,28 @@
   "note": "AUC, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
   "text": "0.727",
-  "value": 0.7271200702298111
+  "value": 0.7273689320274642
  },
  "history.moneyline.played.brier": {
   "note": "Brier score, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
-  "text": "0.2067",
-  "value": 0.20670379788608878
+  "text": "0.2066",
+  "value": 0.20660280865196856
  },
  "history.moneyline.played.margin": {
   "note": "average miss on the margin in points, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
   "source": "study.run",
-  "text": "9.74",
-  "value": 9.736877723855633
+  "text": "9.72",
+  "value": 9.722978585627084
  },
  "history.moneyline.share": {
   "note": "share of the Brier gap between Elo and the closing line that player ratings close, with the last game's lineup",
+  "source": "study.run",
+  "text": "27%",
+  "value": 0.27329352452736505
+ },
+ "history.moneyline.share_v1": {
+  "note": "the same share for version 1",
   "source": "study.run",
   "text": "25%",
   "value": 0.2502311908992041
@@ -108,10 +444,10 @@
   "value": 19101
  },
  "history.spread.last.margin": {
-  "note": "average miss on the margin in points, players, last game's lineup, regular season, 2009-10 to 2024-25, with a closing spread",
+  "note": "average miss on the margin in points, players, from the team's last box score, regular season, 2009-10 to 2024-25, with a closing spread",
   "source": "study.run",
-  "text": "9.92",
-  "value": 9.919751952249625
+  "text": "9.91",
+  "value": 9.911741754328553
  },
  "history.spread.line.margin": {
   "note": "average miss on the margin in points, the closing line, regular season, 2009-10 to 2024-25, with a closing spread",
@@ -122,11 +458,263 @@
  "history.spread.played.margin": {
   "note": "average miss on the margin in points, players, who actually played, regular season, 2009-10 to 2024-25, with a closing spread",
   "source": "study.run",
-  "text": "9.89",
-  "value": 9.88617763084742
+  "text": "9.87",
+  "value": 9.869790174535257
+ },
+ "listed.doubtful": {
+  "note": "what the chance of getting in is multiplied by for players listed day-to-day",
+  "source": "study.run",
+  "text": "0.60",
+  "value": 0.6022521142389299
+ },
+ "listed.doubtful_rows": {
+  "note": "cases it was set on this season, players listed day-to-day",
+  "source": "study.run",
+  "text": "641",
+  "value": 641
+ },
+ "listed.late.doubtful.got_in": {
+  "note": "players listed day-to-day, same games: how often they got in",
+  "source": "study.run",
+  "text": "51%",
+  "value": 0.5130434782608696
+ },
+ "listed.late.doubtful.said": {
+  "note": "players listed day-to-day, same games: the average chance they were given",
+  "source": "study.run",
+  "text": "52%",
+  "value": 0.5195148960982487
+ },
+ "listed.late.unseen.got_in": {
+  "note": "players missing from the last box score and not on the injury list in two weeks, same games: how often they got in",
+  "source": "study.run",
+  "text": "13%",
+  "value": 0.1336405529953917
+ },
+ "listed.late.unseen.said": {
+  "note": "players missing from the last box score and not on the injury list in two weeks, same games: the average chance they were given",
+  "source": "study.run",
+  "text": "11%",
+  "value": 0.10807028186872143
+ },
+ "listed.late.v1.wrong": {
+  "note": "minutes on the wrong player, version 1, this season after November 20, with the list numbers set on games up to then",
+  "source": "study.run",
+  "text": "45.7",
+  "value": 45.671891374290645
+ },
+ "listed.late.v2.wrong": {
+  "note": "minutes on the wrong player, version 2, this season after November 20, with the list numbers set on games up to then",
+  "source": "study.run",
+  "text": "37.3",
+  "value": 37.293237429040076
+ },
+ "listed.most": {
+  "note": "the most anyone's chance can be: how often players given more than 98% got in this season",
+  "source": "study.run",
+  "text": "98%",
+  "value": 0.9780965303353363
+ },
+ "listed.most_rows": {
+  "note": "cases it was set on",
+  "source": "study.run",
+  "text": "5,159",
+  "value": 5159
+ },
+ "listed.unseen": {
+  "note": "what the chance of getting in is multiplied by for players missing from the last box score and not on the injury list in two weeks",
+  "source": "study.run",
+  "text": "0.29",
+  "value": 0.29324382087090706
+ },
+ "listed.unseen_rows": {
+  "note": "cases it was set on this season, players missing from the last box score and not on the injury list in two weeks",
+  "source": "study.run",
+  "text": "668",
+  "value": 668
+ },
+ "minutes.check.last.v1.star_got": {
+  "note": "what those players got, version 1, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "34.4",
+  "value": 34.36525417547954
+ },
+ "minutes.check.last.v1.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 1, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "34.2",
+  "value": 34.23552104602655
+ },
+ "minutes.check.last.v1.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 1, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "47.2",
+  "value": 47.171541411196515
+ },
+ "minutes.check.last.v2.star_got": {
+  "note": "what those players got, version 2, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "34.3",
+  "value": 34.342961582568805
+ },
+ "minutes.check.last.v2.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 2, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "33.3",
+  "value": 33.33240104026061
+ },
+ "minutes.check.last.v2.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 2, players, from the team's last box score, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "44.7",
+  "value": 44.690438883164184
+ },
+ "minutes.check.told.v1.star_got": {
+  "note": "what those players got, version 1, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "34.3",
+  "value": 34.31393822127013
+ },
+ "minutes.check.told.v1.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 1, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "32.5",
+  "value": 32.50261953921623
+ },
+ "minutes.check.told.v1.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 1, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "36.7",
+  "value": 36.667709234380936
+ },
+ "minutes.check.told.v2.star_got": {
+  "note": "what those players got, version 2, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "34.2",
+  "value": 34.20678057311987
+ },
+ "minutes.check.told.v2.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 2, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "33.9",
+  "value": 33.85278513282325
+ },
+ "minutes.check.told.v2.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 2, players, everyone available that night, 2023-24 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "30.1",
+  "value": 30.080599732405876
+ },
+ "minutes.season.list.v1.star_got": {
+  "note": "what those players got, version 1, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "33.4",
+  "value": 33.40505464480874
+ },
+ "minutes.season.list.v1.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 1, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "30.3",
+  "value": 30.326057483223373
+ },
+ "minutes.season.list.v1.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 1, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "45.8",
+  "value": 45.830301740417205
+ },
+ "minutes.season.list.v2.star_got": {
+  "note": "what those players got, version 2, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "33.4",
+  "value": 33.384720327421554
+ },
+ "minutes.season.list.v2.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 2, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "33.3",
+  "value": 33.25464603510811
+ },
+ "minutes.season.list.v2.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 2, this season with that morning's injury list",
+  "source": "study.run",
+  "text": "36.8",
+  "value": 36.81592191418678
+ },
+ "minutes.settings.last.v1.star_got": {
+  "note": "what those players got, version 1, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "34.6",
+  "value": 34.644816317002714
+ },
+ "minutes.settings.last.v1.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 1, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "34.5",
+  "value": 34.522498815133645
+ },
+ "minutes.settings.last.v1.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 1, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "41.0",
+  "value": 40.97407327922045
+ },
+ "minutes.settings.last.v2.star_got": {
+  "note": "what those players got, version 2, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "34.6",
+  "value": 34.61322588020119
+ },
+ "minutes.settings.last.v2.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 2, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "33.5",
+  "value": 33.5374416122198
+ },
+ "minutes.settings.last.v2.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 2, players, from the team's last box score, 2009-10 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "39.5",
+  "value": 39.47490716726611
+ },
+ "minutes.settings.told.v1.star_got": {
+  "note": "what those players got, version 1, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "34.3",
+  "value": 34.299308535010624
+ },
+ "minutes.settings.told.v1.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 1, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "32.4",
+  "value": 32.42197239262757
+ },
+ "minutes.settings.told.v1.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 1, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "36.5",
+  "value": 36.52499666331426
+ },
+ "minutes.settings.told.v2.star_got": {
+  "note": "what those players got, version 2, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "34.2",
+  "value": 34.208822751053475
+ },
+ "minutes.settings.told.v2.star_said": {
+  "note": "expected minutes for players who usually play 32 or more, when they played, version 2, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "33.8",
+  "value": 33.77096173087795
+ },
+ "minutes.settings.told.v2.wrong": {
+  "note": "minutes on the wrong player, out of 240, version 2, players, everyone available that night, 2013-14 to 2022-23, playoffs included",
+  "source": "study.run",
+  "text": "30.8",
+  "value": 30.76981857308369
  },
  "model.games": {
-  "note": "games version 1 was fit on, 2008-09 to 2025-26, playoffs included",
+  "note": "games version 2 was fit on, 2008-09 to 2025-26, playoffs included",
   "source": "study.run",
   "text": "23,077",
   "value": 23077
@@ -152,20 +740,20 @@
  "season.gain": {
   "note": "how much lower the Brier score is with that morning's list than with the last game's lineup",
   "source": "study.run",
-  "text": "0.0016",
-  "value": 0.001614142756023304
+  "text": "0.0019",
+  "value": 0.0019234840644422177
  },
  "season.gain_high": {
   "note": "top of its 95% range",
   "source": "study.run",
-  "text": "0.0054",
-  "value": 0.005380379012528631
+  "text": "0.0053",
+  "value": 0.005304872994984114
  },
  "season.gain_low": {
   "note": "bottom of its 95% range",
   "source": "study.run",
-  "text": "-0.0022",
-  "value": -0.002197025409961049
+  "text": "-0.0012",
+  "value": -0.0012317601475900072
  },
  "season.games": {
   "note": "games: this season before the live record, with an injury list no more than two days old",
@@ -174,22 +762,22 @@
   "value": 478
  },
  "season.last.auc": {
-  "note": "AUC, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "note": "AUC, players, from the team's last box score, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "0.715",
-  "value": 0.7146558817865084
+  "text": "0.718",
+  "value": 0.7175446889717597
  },
  "season.last.brier": {
-  "note": "Brier score, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "note": "Brier score, players, from the team's last box score, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "0.2202",
-  "value": 0.2202163384760014
+  "text": "0.2189",
+  "value": 0.21886006365783967
  },
  "season.last.margin": {
-  "note": "average miss on the margin in points, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "note": "average miss on the margin in points, players, from the team's last box score, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "11.19",
-  "value": 11.191268313533135
+  "text": "11.15",
+  "value": 11.149383037972065
  },
  "season.line.margin": {
   "note": "average miss on the margin in points, the closing line, this season before the live record, with an injury list no more than two days old",
@@ -200,38 +788,38 @@
  "season.list.auc": {
   "note": "AUC, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "0.717",
-  "value": 0.7172120384473974
+  "text": "0.722",
+  "value": 0.7220967487788225
  },
  "season.list.brier": {
   "note": "Brier score, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "0.2186",
-  "value": 0.21860219571997808
+  "text": "0.2169",
+  "value": 0.21693657959339746
  },
  "season.list.margin": {
   "note": "average miss on the margin in points, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "11.17",
-  "value": 11.173862925258119
+  "text": "11.13",
+  "value": 11.126662194439412
  },
  "season.played.auc": {
   "note": "AUC, players, who actually played, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "0.723",
-  "value": 0.723234763730588
+  "text": "0.725",
+  "value": 0.7250730955757481
  },
  "season.played.brier": {
   "note": "Brier score, players, who actually played, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
   "text": "0.2160",
-  "value": 0.21597643172502762
+  "value": 0.21597103893155895
  },
  "season.played.margin": {
   "note": "average miss on the margin in points, players, who actually played, this season before the live record, with an injury list no more than two days old",
   "source": "study.run",
-  "text": "11.13",
-  "value": 11.129053126391048
+  "text": "11.10",
+  "value": 11.102825319816901
  },
  "total.games": {
   "note": "games: regular season, 2009-10 to 2024-25, with a closing total",
@@ -240,10 +828,10 @@
   "value": 19104
  },
  "total.last.miss": {
-  "note": "average miss on the total in points, players, last game's lineup",
+  "note": "average miss on the total in points, players, from the team's last box score",
   "source": "study.run",
-  "text": "14.93",
-  "value": 14.925700785362555
+  "text": "14.89",
+  "value": 14.89486800009893
  },
  "total.level.miss": {
   "note": "average miss on the total in points, the league's recent average",
@@ -261,6 +849,6 @@
   "note": "average miss on the total in points, players, who actually played",
   "source": "study.run",
   "text": "14.78",
-  "value": 14.781999900215407
+  "value": 14.784541162332745
  }
 }

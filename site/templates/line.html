@@ -7,7 +7,7 @@
 <h1>Against the closing line</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>The closing line is the sharpest public forecast of an NBA game, so I use it as the yardstick, and version 1 doesn't match it. On {{ r("history.moneyline.games") }} past games it covers {{ r("history.moneyline.share") }} of the distance from a simple Elo rating to the line.</p>
+  <p>The closing line is the sharpest public forecast of an NBA game, so I use it as the yardstick, and version 2 doesn't match it. On {{ r("history.moneyline.games") }} past games it covers {{ r("history.moneyline.share") }} of the distance from a simple Elo rating to the line. Version 1 covered {{ r("history.moneyline.share_v1") }}.</p>
 </div>
 
 <h2>Win probability</h2>
@@ -16,8 +16,8 @@
   <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
   <tbody>
   {{ row("Elo and rest", "history.moneyline", "elo") }}
-  {{ row("Version 1, last game's lineup", "history.moneyline", "last") }}
-  {{ row("Version 1, told who actually played", "history.moneyline", "played") }}
+  {{ row("Version 2, from the last box score", "history.moneyline", "last") }}
+  {{ row("Version 2, told who actually played", "history.moneyline", "played") }}
   {{ row("The closing line", "history.moneyline", "line") }}
   </tbody>
 </table>
@@ -32,8 +32,8 @@
   <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Miss on the total, points</th></tr></thead>
   <tbody>
   <tr><th scope="row">The league's recent average</th><td class="num">{{ r("total.level.miss") }}</td></tr>
-  <tr><th scope="row">Version 1, last game's lineup</th><td class="num">{{ r("total.last.miss") }}</td></tr>
-  <tr><th scope="row">Version 1, told who actually played</th><td class="num">{{ r("total.played.miss") }}</td></tr>
+  <tr><th scope="row">Version 2, from the last box score</th><td class="num">{{ r("total.last.miss") }}</td></tr>
+  <tr><th scope="row">Version 2, told who actually played</th><td class="num">{{ r("total.played.miss") }}</td></tr>
   <tr><th scope="row">The closing total</th><td class="num">{{ r("total.line.miss") }}</td></tr>
   </tbody>
 </table>
@@ -46,13 +46,13 @@
   <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
   <tbody>
   {{ row("Elo and rest", "season", "elo") }}
-  {{ row("Version 1, last game's lineup", "season", "last") }}
-  {{ row("Version 1, that morning's injury list", "season", "list") }}
-  {{ row("Version 1, told who actually played", "season", "played") }}
+  {{ row("Version 2, from the last box score", "season", "last") }}
+  {{ row("Version 2, that morning's injury list", "season", "list") }}
+  {{ row("Version 2, told who actually played", "season", "played") }}
   {{ row("The point spread", "season", "line") }}
   </tbody>
 </table>
 </div>
 <p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. These aren't part of the record.</p>
-<p>The live forecasts work like the third row. The morning list lowered the Brier score by {{ r("season.gain") }} against using the last lineup, with a 95% range of {{ r("season.gain_low") }} to {{ r("season.gain_high") }}. That range includes zero, so I can't say yet that the list helps.</p>
+<p>The live forecasts work like the third row. The morning list lowered the Brier score by {{ r("season.gain") }} against using the last box score, with a 95% range of {{ r("season.gain_low") }} to {{ r("season.gain_high") }}. That range includes zero, so I can't say yet that the list helps.</p>
 {% endblock %}

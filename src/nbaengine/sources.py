@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from . import config
 
@@ -17,6 +18,10 @@ STATS = ["points", "field_goals_attempted", "field_goals_made", "three_point_fie
          "fouls", "plus_minus"]
 BOX = ["game_id", "season", "season_type", "game_date", "athlete_id", "athlete_display_name", "team_id", "team_abbreviation",
        "home_away", "team_score", "minutes", *STATS]
+EXTRA = ["starter", "athlete_position_abbreviation", "reason"]             # "reason" starts in 2012-13
+POSITIONS = {"G": 0, "F": 1, "C": 2}
+MAX_AGE, LATELY = 2, 14                           # days
+DOUBTFUL = "Day-To-Day"
 OUT_STATUSES = ("Out", "Suspension")
 
 
@@ -54,12 +59,21 @@ def sha256(path: Path) -> str:
 
 
 def read_box(path: Path) -> pd.DataFrame:
-    """One season of box scores, numbers as numbers, in the order the games were played."""
-    box = pd.read_parquet(path, columns=BOX).dropna(subset=["athlete_id"])
+    """One season of box scores, numbers as numbers, in the order the games were played.
+
+    `ready` marks a player who could have played: he did, or the file says the coach kept him out. In seasons before the
+    files give reasons it is only true of the ones who played."""
+    have = set(pq.read_schema(path).names)
+    box = pd.read_parquet(path, columns=[*BOX, *(c for c in EXTRA if c in have)]).dropna(subset=["athlete_id"])
     for c in ("minutes", *STATS):
         if box[c].dtype == object:                                     # plus-minus comes as "+7"
             box[c] = box[c].astype(str).str.replace("+", "", regex=False)
         box[c] = pd.to_numeric(box[c], errors="coerce").fillna(0.0)
+    reason = box.pop("reason").fillna("").astype(str).str.upper() if "reason" in box else pd.Series("", index=box.index)
+    box["ready"] = (box.minutes > 0) | reason.str.contains("COACH")
+    box["hurt"] = (box.minutes <= 0) & (reason != "") & ~box.ready
+    box["starter"] = box.starter.fillna(False).astype(bool)
+    box["position"] = box.pop("athlete_position_abbreviation").astype(str).str[-1].map(POSITIONS).fillna(1).astype(int)
     box["day"] = pd.to_datetime(box.game_date).dt.normalize()
     return box.sort_values(["day", "game_id"], kind="stable").reset_index(drop=True)
 
@@ -93,3 +107,20 @@ def list_for(lists: dict[str, set[int]], day: str, max_age: int = 2) -> tuple[st
     oldest = str(np.datetime64(day) - max_age)
     known = [d for d in lists if oldest <= d <= day]
     return (max(known), lists[max(known)]) if known else (None, None)
+
+
+class News:
+    """What the injury lists said, as of any day."""
+
+    def __init__(self, injuries: pd.DataFrame | None):
+        self.days: dict[str, dict[int, str]] = {}
+        if injuries is not None:
+            self.days = {day: dict(zip(g.athlete_id.astype(int), g.status)) for day, g in injuries.groupby("day")}
+
+    def on(self, day: str) -> tuple[str | None, dict[int, str], set[int]]:
+        """The newest list no more than two days old, and everyone on any list in the last two weeks. Never a later list."""
+        oldest, back = str(np.datetime64(day) - MAX_AGE), str(np.datetime64(day) - LATELY)
+        known = [d for d in self.days if oldest <= d <= day]
+        if not known:
+            return None, {}, set()
+        return max(known), self.days[max(known)], {p for d, who in self.days.items() if back <= d <= day for p in who}

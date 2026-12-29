@@ -125,6 +125,8 @@ class Game(NamedTuple):
     away_score: int
     home_box: tuple              # player ids, minutes, stats
     away_box: tuple
+    home_more: tuple = ()        # started, position, could have played, listed as hurt
+    away_more: tuple = ()
 
 
 def games_in(box: pd.DataFrame, types=(2, 3), teams=None):
@@ -140,9 +142,11 @@ def games_in(box: pd.DataFrame, types=(2, 3), teams=None):
     ids, minutes, stats = box.athlete_id.to_numpy(np.int64), box.minutes.to_numpy(float), box[STATS].to_numpy(float)
     team, abbr, score = box.team_id.to_numpy(np.int64), box.team_abbreviation.to_numpy(), box.team_score.to_numpy(float)
     season, kind = box.season.to_numpy(), box.season_type.to_numpy()
+    more = [box[c].to_numpy() for c in ("starter", "position", "ready", "hurt")] if "ready" in box else []
     for a, b in zip(np.r_[0, cut], np.r_[cut, len(gid)]):
         h, v = a + np.flatnonzero(home[a:b]), a + np.flatnonzero(~home[a:b])
         if len(h) < 5 or len(v) < 5 or score[h[0]] == score[v[0]]:
             continue
         yield Game(int(gid[a]), int(season[a]), int(kind[a]), day[a], int(team[h[0]]), int(team[v[0]]), abbr[h[0]], abbr[v[0]],
-                   int(score[h[0]]), int(score[v[0]]), (ids[h], minutes[h], stats[h]), (ids[v], minutes[v], stats[v]))
+                   int(score[h[0]]), int(score[v[0]]), (ids[h], minutes[h], stats[h]), (ids[v], minutes[v], stats[v]),
+                   tuple(x[h] for x in more), tuple(x[v] for x in more))

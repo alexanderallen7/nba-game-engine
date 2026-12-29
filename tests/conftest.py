@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from nbaengine import config, sources, v1
+from nbaengine import config, sources, v2
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NAMES = {k: Path(v).name for k, v in sources.files(config.SEASON).items()}
@@ -38,7 +38,7 @@ def history():
 @pytest.fixture
 def frozen():
     """A fresh copy each time, because the live job moves the ratings on."""
-    return v1.load_model()
+    return v2.load_model()
 
 
 @pytest.fixture

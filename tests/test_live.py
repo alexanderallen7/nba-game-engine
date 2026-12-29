@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from conftest import NAMES, utc
 
-from nbaengine import live, sources, v1
+from nbaengine import live, sources, v2
 from nbaengine.ledger import Ledger
 
 
@@ -25,7 +25,7 @@ def test_the_live_job_matches_the_history_run(box, schedule, injuries, history):
     seen = 0
     for day, games in history.groupby("day"):
         day = str(day)[:10]
-        made, late, *_ = live.work_out(day, morning(day), box, before_tip(schedule, day), injuries, *v1.load_model())
+        made, late, *_ = live.work_out(day, morning(day), box, before_tip(schedule, day), injuries, *v2.load_model())
         got = pd.DataFrame(made).set_index("game_id")
         assert late == 0 and set(games.game_id) == set(got.index)
         for g in games.itertuples():
@@ -38,29 +38,29 @@ def test_the_live_job_matches_the_history_run(box, schedule, injuries, history):
 
 def test_the_days_own_box_scores_change_nothing(box, schedule, injuries):
     day = "2026-11-06"
-    a, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v1.load_model())
+    a, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
     wrong = box.copy()
     late = (wrong.day >= day).to_numpy()
     wrong.loc[late, sources.STATS] = 50.0
-    b, *_ = live.work_out(day, morning(day), wrong, schedule, injuries, *v1.load_model())
-    c, *_ = live.work_out(day, morning(day), box[box.day < day], schedule, injuries, *v1.load_model())
+    b, *_ = live.work_out(day, morning(day), wrong, schedule, injuries, *v2.load_model())
+    c, *_ = live.work_out(day, morning(day), box[box.day < day], schedule, injuries, *v2.load_model())
     assert a == b == c and len(a) > 3
 
 
 def test_every_lineup_adds_up(box, schedule, injuries):
-    made, *_ = live.work_out("2026-11-05", morning("2026-11-05"), box, schedule, injuries, *v1.load_model())
+    made, *_ = live.work_out("2026-11-05", morning("2026-11-05"), box, schedule, injuries, *v2.load_model())
     for f in made:
         for side in f["lineup"].values():
-            minutes = [m for _, _, m in side["playing"]]
+            minutes = [m for _, _, m, _ in side["playing"]]
             assert len(minutes) >= 5 and abs(sum(minutes) - 240) < 1 and minutes == sorted(minutes, reverse=True)
-            assert not {n for _, n, _ in side["playing"]} & {n for n, _ in side["out"]}
+            assert not {n for _, n, *_ in side["playing"]} & {n for n, _ in side["out"]}
 
 
 def test_players_listed_out_are_not_in_the_lineup(box, schedule, injuries):
     day = "2026-11-05"
     out = sources.out_lists(injuries)[day]
-    with_list, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v1.load_model())
-    playing = {p for f in with_list for side in f["lineup"].values() for p, _, _ in side["playing"]}
+    with_list, *_ = live.work_out(day, morning(day), box, schedule, injuries, *v2.load_model())
+    playing = {p for f in with_list for side in f["lineup"].values() for p, *_ in side["playing"]}
     assert out and not playing & out
 
 
@@ -142,9 +142,9 @@ def test_a_missing_injury_file_falls_back_to_the_last_lineup(raw, tmp_path, box)
     assert row["note"] == "no injury file" and row["added"] == row["games"] > 0
     assert {f["lineup_from"] for f in book.forecasts} == {"last"} and {f["list_day"] for f in book.forecasts} == {""}
     f = book.forecasts[0]
-    prior = box[(box.day < "2026-11-11") & (box.team_abbreviation == f["home"]) & (box.minutes > 0)]
-    last = set(prior[prior.day == prior.day.max()].athlete_id)
-    assert {p for p, _, _ in book.lineups[f["lineup"]]["home"]["playing"]} == last
+    prior = box[(box.day < "2026-11-11") & (box.team_abbreviation == f["home"])]
+    last = prior[prior.day == prior.day.max()]
+    assert {p for p, *_ in book.lineups[f["lineup"]]["home"]["playing"]} == set(last.athlete_id) > set(last[last.minutes > 0].athlete_id)
 
 
 def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injuries):
@@ -156,7 +156,7 @@ def test_rest_counts_a_game_whose_box_score_is_not_in_yet(box, schedule, injurie
     on_back_to_back = [g for g in tonight.itertuples() if {g.home_id, g.away_id} & tired]
     assert on_back_to_back
     early = box[box.day < "2026-11-04"]
-    made, _, _, waiting, state = live.work_out(day, morning(day), early, schedule, injuries, *v1.load_model())
+    made, _, _, waiting, state = live.work_out(day, morning(day), early, schedule, injuries, *v2.load_model())
     assert waiting == len(played) and state.results_through < "2026-11-04"
     rest = live.last_played(schedule, day)
     g = on_back_to_back[0]

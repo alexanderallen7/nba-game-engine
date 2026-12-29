@@ -94,7 +94,7 @@ def fit_one(games: pd.DataFrame, columns: list[str]) -> dict:
     return {"win": _fit(x, games.win.to_numpy(), "win"), "margin": _fit(x, games.margin.to_numpy(float), "margin")}
 
 
-def walk(games: pd.DataFrame, seasons=range(config.FIRST_SCORED, config.SEASON + 1), names=tuple(FORECASTS)) -> pd.DataFrame:
+def walk(games: pd.DataFrame, seasons=range(config.FIRST_SCORED, config.SEASON + 1), names=tuple(FORECASTS), forecasts: dict | None = None) -> pd.DataFrame:
     """Forecast each season with a model fit on the seasons before it."""
     games, fits = games.copy(), {}
     for season in seasons:
@@ -102,7 +102,7 @@ def walk(games: pd.DataFrame, seasons=range(config.FIRST_SCORED, config.SEASON +
         if not test.any():
             continue
         for name in names:
-            learn, use = FORECASTS[name]
+            learn, use = (forecasts or FORECASTS)[name]
             key = (season, tuple(learn))
             m = fits.setdefault(key, None) or fit_one(train, learn)
             fits[key] = m

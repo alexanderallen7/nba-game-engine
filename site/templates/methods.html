@@ -4,7 +4,7 @@
 <h1>Methods</h1>
 <div class="short">
   <h2>In short</h2>
-  <p>Version 1 rates each player from his box scores, adds up the players it expects on the floor, and puts that beside each team's record and rest. It was fit on {{ r("model.games") }} games from earlier seasons, and nothing in it was fit to this one.</p>
+  <p>The model rates each player from his box scores, works out who should play and for how long, and puts that beside each team's record and rest. It was fit on {{ r("model.games") }} games from earlier seasons, and only three numbers in it were set on this one.</p>
 </div>
 
 <h2>Rating a player</h2>
@@ -12,8 +12,27 @@
 <p>A player with few minutes hasn't shown much, so everyone starts with {{ c("book.PRIOR_MINUTES") }} minutes of league-average play mixed in. Over a summer a player keeps {{ c("book.CARRY", "pct") }} of the weight of his history.</p>
 
 <h2 id="lineups">Who plays, and how much</h2>
-<p>The lineup is everyone who played in the team's last {{ c("book.RECENT") }} games, except players listed as out or suspended and players who have since played for another team. Players listed as day-to-day count as playing.</p>
-<p>Minutes come from a moving average of each player's recent games, scaled so the team adds up to {{ c("book.TEAM_MINUTES") }}. That spreads minutes too thin when a team has used many players, and it doesn't yet hand a missing starter's minutes to his likely replacement. Better minutes are next on the list.</p>
+<p>I consider everyone who played in a team's last {{ c("minutes.LOOK_BACK") }} games or was in its last box score, except players listed as out or suspended and players who have since played for another team.</p>
+<p>One model gives each player's chance of getting in, and a second gives his minutes if he does. They look at his usual and recent minutes, his starts, the games he has missed, the team's rest, how lopsided the game looks, and how many usual minutes are missing from his team and his position. When a starter sits, players at his position pick up more of his minutes than the rest do. The chance and the minutes are multiplied, and the team is scaled to {{ c("book.TEAM_MINUTES") }}.</p>
+<p>The older seasons these models learned from have no saved injury lists, so I set three numbers on this season's games before the record began. A day-to-day player's chance is multiplied by {{ r("listed.doubtful") }}. If a player wasn't in the last box score and hasn't been on the injury list in {{ c("sources.LATELY") }} days, his chance is multiplied by {{ r("listed.unseen") }}. Nobody is given more than {{ r("listed.most") }}, which is how often the players it was surest of got in this season.</p>
+<div class="scroll">
+<table class="compare">
+  <caption>Expected minutes against what happened, this season before the record</caption>
+  <thead><tr><th scope="col">Minutes a team, out of {{ c("book.TEAM_MINUTES") }}</th><th scope="col" class="num">Version&nbsp;1</th><th scope="col" class="num">Version&nbsp;2</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">On the wrong player</th><td class="num">{{ r("minutes.season.list.v1.wrong") }}</td><td class="num">{{ r("minutes.season.list.v2.wrong") }}</td></tr>
+  </tbody>
+  <thead><tr><th scope="col">Players who usually play {{ c("study.STAR") }} or more</th><th scope="col" class="num">Version&nbsp;1</th><th scope="col" class="num">Version&nbsp;2</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Expected, in games they played</th><td class="num">{{ r("minutes.season.list.v1.star_said") }}</td><td class="num">{{ r("minutes.season.list.v2.star_said") }}</td></tr>
+  <tr><th scope="row">Played</th><td class="num">{{ r("minutes.season.list.v1.star_got") }}</td><td class="num">{{ r("minutes.season.list.v2.star_got") }}</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. Box scores and injury lists: SportsDataverse.</p>
+<p>Those three numbers were set on those same games. As a check I set them on games through November 20 and tried them on the later ones, where version 2 put {{ r("listed.late.v2.wrong") }} minutes on the wrong player and version 1 put {{ r("listed.late.v1.wrong") }}. Day-to-day players were given a {{ r("listed.late.doubtful.said") }} chance on average and got in {{ r("listed.late.doubtful.got_in") }} of the time.</p>
+<p>Better minutes helped the forecasts a little. With lineups taken from the last box score, version 2's Brier score was {{ r("compare.settings.last.brier.gain") }} lower than version 1's on {{ r("compare.settings.last.games") }} past games, with a 95% range of {{ r("compare.settings.last.brier.low") }} to {{ r("compare.settings.last.brier.high") }}.</p>
+<p>This is version 2. Version 1 spread minutes over everyone who had played lately and gave stars too few, so I replaced it before the record began.</p>
 <p>The injury list is saved once a day, around 1:45 AM Eastern. News from later in the day isn't in it.</p>
 
 <h2>From players to a forecast</h2>
