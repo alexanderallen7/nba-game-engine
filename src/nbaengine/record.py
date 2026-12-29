@@ -7,9 +7,10 @@ import numpy as np
 
 from . import config, score
 from .ledger import Ledger
-from .results import Results, fmt, write_markdown
+from .results import Results, fmt, pct, write_markdown
 
 SRC = "record.numbers"
+ENOUGH = 200                                     # graded games before the live share of the gap is shown
 
 
 def numbers(ledger: Ledger, path: Path = config.RESULTS / "live.json") -> Results:
@@ -33,9 +34,34 @@ def numbers(ledger: Ledger, path: Path = config.RESULTS / "live.json") -> Result
             res.add(f"live.{name}.total", off, fmt(off, 1), SRC, f"average miss on the total in points, {note}")
     right = int(((of("last", "p_home") > .5) == (won == 1)).sum())
     res.add("live.right", right, fmt(right), SRC, "graded games won by the team with the higher forecast")
+    for what in ("margin", "total"):
+        inside = np.mean([float(g["last"][f"{what}_low"]) <= g[what] <= float(g["last"][f"{what}_high"]) for g in done])
+        res.add(f"live.{what}_inside", inside, pct(inside), SRC, f"graded games whose {what} landed inside the published range, which is meant to hold 80%")
+    against_the_line(res, [g for g in done if g["yardstick"]])
     days = len({g["date"] for g in done})
     res.add("live.days", days, fmt(days), SRC, "game days graded")
     return res
+
+
+def against_the_line(res: Results, games: list[dict]) -> None:
+    """The same measures the history has, on graded games whose closing spread is in."""
+    res.add("live.lined.games", len(games), fmt(len(games)), SRC, "graded games with a closing spread")
+    if not games:
+        return
+    won, margin = np.array([g["home_won"] for g in games], float), np.array([g["margin"] for g in games], float)
+    line = lambda k: np.array([float(g["yardstick"][k]) for g in games])
+    ours = lambda k: np.array([float(g["last"][k]) for g in games])
+    scores = {}
+    for name, p, m, note in (("first", line("p_first"), None, "my first model"), ("elo", ours("p_home_elo"), ours("margin_elo"), "Elo and rest"), ("engine", ours("p_home"), ours("margin"), "the last forecast before tip"), ("line", line("p_line"), line("line_margin"), "the closing spread")):
+        scores[name] = score.brier(p, won)
+        res.add(f"live.lined.{name}.brier", scores[name].mean(), fmt(scores[name].mean(), 4), SRC, f"Brier score, {note}, on graded games with a closing spread")
+        if m is not None:
+            miss = np.abs(m - margin).mean()
+            res.add(f"live.lined.{name}.margin", miss, fmt(miss, 2), SRC, f"average miss on the margin in points, {note}, on graded games with a closing spread")
+    if len(games) >= ENOUGH and scores["first"].mean() > scores["line"].mean():
+        value, low, high = score.share_closed(scores["first"], scores["engine"], scores["line"], [g["date"] for g in games])
+        for k, v, note in (("share", value, "share of the gap between my first model and the line that the live forecasts close"), ("share_low", low, "low end of its 95% range"), ("share_high", high, "high end of its 95% range")):
+            res.add(f"live.lined.{k}", v, pct(v), SRC, note)
 
 
 def save(folder: Path = config.LIVE, results: Path = config.RESULTS) -> Results:

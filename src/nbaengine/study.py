@@ -374,8 +374,8 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     yes = sum(bool(re.search(r"\| Yes[^|]*\|$", x)) for x in tried)
     res.add("tried.kept", yes, fmt(yes), SRC, "variations kept")
 
+    slope, start = spread_curve(lined)
     if look:
-        slope, start = spread_curve(lined)
         plays = pd.concat([lines.from_plays(raw / f"play_by_play_{y}.parquet") for y in (*CHECK, config.SEASON)])
         recent = lined[lined.season.isin(CHECK)][["game_id", "line_margin", "line_total"]]
         check = games[games.season.isin(CHECK) & (games.season_type == config.REGULAR)].merge(recent, on="game_id", how="left")
@@ -398,6 +398,7 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     last = [config.SEASON - 3, config.SEASON - 2, config.SEASON - 1]
     model["worth"] = {**v3.unsure(games, rows, model["list"]["sd"], config.SEASON), "box": v3.stray((sources.read_box(raw / f"player_box_{y}.parquet") for y in last), starts[last[0]]).tolist()}
     v3.save_model(model, book, habits, v3.dated(stints.drop(columns="season"), games), shapes, overtimes, careers[config.SEASON], models)
+    first_model.freeze(models, (slope, start), raw)
     for key, note in SITUATIONS.items():
         res.add(f"listed.{key}", listed[key], fmt(listed[key], 2), SRC, f"what the chance of getting in is multiplied by for {note}")
         res.add(f"listed.{key}_rows", listed[f"{key}_rows"], fmt(listed[f"{key}_rows"]), SRC, f"cases it was set on this season, {note}")

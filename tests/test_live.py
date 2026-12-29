@@ -1,10 +1,11 @@
 import datetime as dt
 import json
+import shutil
 
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import NAMES, utc
+from conftest import FIXTURES, NAMES, utc
 
 from nbaengine import live, sources
 from nbaengine.ledger import Ledger
@@ -163,6 +164,19 @@ def test_without_play_by_play_only_games_with_no_forecast_get_one(raw, tmp_path)
     assert second["added"] == first["games"] and (folder / "players.json").exists()
     (raw / NAMES["plays"]).unlink()
     assert live.run(late, raw, folder)["added"] == 0
+
+
+def test_a_change_in_the_spread_columns_costs_a_note_and_not_the_forecasts(raw, tmp_path):
+    """The forecasts are saved after the run ends, so nothing that comes later in it may stop it."""
+    folder, path = tmp_path / "live", raw / NAMES["plays"]
+    live.run(utc("2026-11-10T12:20:00"), raw, folder)
+    pd.read_parquet(path).drop(columns="home_team_spread").to_parquet(path)
+    row = live.run(utc("2026-11-11T13:20:00"), raw, folder)
+    book = Ledger(folder)
+    assert row["added"] > 0 and row["results_added"] > 0 and "the closing spreads didn't work" in row["note"] and not book.yardsticks
+    shutil.copy(FIXTURES / NAMES["plays"], path)
+    live.run(utc("2026-11-11T15:20:00"), raw, folder)
+    assert set(Ledger(folder).yardsticks) == {(r["game_id"], r["date"]) for r in book.results}
 
 
 def test_a_games_ranges_hold_its_forecast(raw, tmp_path):

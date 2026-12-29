@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from . import config, floor, oncourt, sources, v2, v3, worth
+from . import config, first_model, floor, lines, oncourt, sources, v2, v3, worth
 from . import simulate as sim
 from .book import ELO_START, PRIOR, RECENT, TEAM_MINUTES, Book, games_in
 from .ledger import CUTOFF, Ledger, stamp
@@ -269,24 +269,37 @@ def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = 
     ends, odd = finals(schedule, box, now)
     notes += odd
     results = book_.add_results(now, ends)
+    if plays is not None and any((r["game_id"], r["date"]) not in book_.yardsticks for r in book_.results):
+        notes += extra("the closing spreads", lambda: book_.add_yardsticks(now, first_model.yardsticks(raw, lines.from_plays(paths["plays"]), models)))
+    if plays is not None:
+        notes += extra("the player pages", lambda: write_players(folder, day, w, model))
     row = {"run_at": stamp(now), "run_id": os.environ.get("GITHUB_RUN_ID", ""), "commit": os.environ.get("NBAENGINE_COMMIT", "")[:12], "date": day, "games": len(w.made) + w.late, "added": added,
            "unchanged": same, "too_late": w.late, "list_day": w.list_day or "", "results_through": w.state.results_through, "results_missing": w.waiting, "results_added": results,
            **{f"{k}_sha256": sources.sha256(p)[:16] if p.exists() else "" for k, p in paths.items()}, "note": "; ".join(notes)}
     book_.add_run(row)
     write_slate(folder, schedule, day, now)
-    if plays is not None:
-        write_players(folder, day, w, model)
     book_.verify()
     return row
 
 
+def extra(what: str, do) -> list[str]:
+    """Something the run can finish without. The forecasts are already stored, and a crash here would keep them from being saved."""
+    try:
+        do()
+    except Exception as e:                                             # whatever it is, the note says so and the next run tries again
+        return [f"{what} didn't work ({type(e).__name__}: {str(e).splitlines()[0][:80] if str(e) else ''})"]
+    return []
+
+
 def write_players(folder: Path, day: str, w: Work, model: dict) -> None:
-    """What the two player pages read. A game that has started keeps the numbers it had before tip."""
+    """What the two player pages read. A game that has started keeps the numbers it had before tip, and a day without games
+    leaves the last day's up."""
     path = Path(folder, "tonight.json")
-    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"date": ""}
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"date": "", "games": []}
     games = {g["game_id"]: g for g in (old["games"] if old["date"] == day else [])} | {g["game_id"]: g for g in w.games}
-    data = {"date": day, "games": sorted(games.values(), key=lambda g: (g["tip"], g["game_id"])), "model": for_browser(model)}
-    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    if games or not old["games"]:
+        data = {"date": day, "games": sorted(games.values(), key=lambda g: (g["tip"], g["game_id"])), "model": for_browser(model)}
+        path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     rows = ",\n".join(json.dumps(p, separators=(",", ":"), ensure_ascii=False) for p in w.players["players"])
     top = json.dumps({k: v for k, v in w.players.items() if k != "players"}, separators=(",", ":"))
     Path(folder, "players.json").write_text(f'{top[:-1]},"players":[\n{rows}\n]}}\n', encoding="utf-8", newline="\n")

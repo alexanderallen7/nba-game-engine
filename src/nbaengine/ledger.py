@@ -3,6 +3,7 @@
   live/forecasts.csv   every forecast ever published. Rows are only added
   live/lineups.jsonl   the lineup and minutes behind each one, filed under its hash. Lines are only added
   live/results.csv     final scores, with the day each was read. A corrected score is a new row
+  live/yardsticks.csv  what my first model and the closing spread said about each graded game, worked out once it was over
   live/runs.csv        every run of the job: what it read, what it added, what hadn't changed
   live/slate.json      the day's games, for the page
   live/tonight.json    what the player page needs to work a game out again. Replaced on every run
@@ -26,6 +27,7 @@ FORECAST = ("n", "made_at", "version", "model", "game_id", "date", "tip", "away"
             "lineup_from", "list_day", "results_through", "results_missing", "lineup", "prev", "hash")
 NUMBERS = ("p_home", "margin", "total")          # what a reader sees
 RESULT = ("game_id", "season_type", "date", "tip", "away", "home", "away_score", "home_score", "read_at")
+YARDSTICK = ("game_id", "date", "p_first", "line_margin", "p_line", "read_at")
 RUN = ("run_at", "run_id", "commit", "date", "games", "added", "unchanged", "too_late", "list_day", "results_through", "results_missing", "results_added",
        "box_sha256", "schedule_sha256", "injuries_sha256", "plays_sha256", "note")
 
@@ -81,6 +83,7 @@ class Ledger:
         self.forecasts = read_rows(self.folder / "forecasts.csv")
         self.results = read_rows(self.folder / "results.csv")
         self.runs = read_rows(self.folder / "runs.csv")
+        self.yardsticks = {(r["game_id"], r["date"]): r for r in read_rows(self.folder / "yardsticks.csv")}
         path = self.folder / "lineups.jsonl"
         lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
         self.lineups = {}
@@ -161,6 +164,13 @@ class Ledger:
         add_rows(self.folder / "results.csv", RESULT, rows)
         return len(rows)
 
+    def add_yardsticks(self, now: dt.datetime, known: dict[int, dict]) -> int:
+        """What the first model and the line said about each finished game. Written once, and never part of a forecast."""
+        rows = [{"game_id": g, "date": d, **known[int(g)], "read_at": stamp(now)} for g, d in dict.fromkeys((r["game_id"], r["date"]) for r in self.results) if (g, d) not in self.yardsticks and int(g) in known]
+        self.yardsticks |= {(r["game_id"], r["date"]): r for r in rows}
+        add_rows(self.folder / "yardsticks.csv", YARDSTICK, rows)
+        return len(rows)
+
     def add_run(self, row: dict) -> None:
         row = {k: str(row.get(k, "")) for k in RUN}
         self.runs.append(row)
@@ -180,7 +190,7 @@ class Ledger:
         for key, r in final.items():
             good = [f for f in by_game.get(key, []) if in_time(f["made_at"], f["tip"]) and in_time(f["made_at"], r["tip"])]
             out.append({**r, "home_won": int(r["home_score"]) > int(r["away_score"]), "margin": int(r["home_score"]) - int(r["away_score"]),
-                        "total": int(r["home_score"]) + int(r["away_score"]), "first": good[0] if good else None, "last": good[-1] if good else None})
+                        "total": int(r["home_score"]) + int(r["away_score"]), "first": good[0] if good else None, "last": good[-1] if good else None, "yardstick": self.yardsticks.get(key)})
         return sorted(out, key=lambda r: (r["tip"], r["game_id"]))
 
     def void(self, today: str) -> list[dict]:

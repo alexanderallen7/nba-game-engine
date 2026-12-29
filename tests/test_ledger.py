@@ -133,3 +133,16 @@ def test_a_corrected_score_is_a_new_row(ledger):
 
 def test_the_same_lineup_always_has_the_same_hash():
     assert digest({"b": 1, "a": [1, "é"]}) == digest({"a": [1, "é"], "b": 1})
+
+
+def test_yardsticks_are_written_once_and_only_for_finished_games(ledger):
+    known = {1: {"p_first": "0.5500", "line_margin": "4.5", "p_line": "0.6500"}, 2: {"p_first": "0.4000", "line_margin": "-2.0", "p_line": "0.4300"}}
+    ledger.publish(utc("2026-12-29T07:20:00"), [made()])
+    assert ledger.add_yardsticks(utc("2026-12-30T12:50:00"), known) == 0
+    ledger.add_results(utc("2026-12-30T12:50:00"), [final(), final(game=3)])
+    assert ledger.add_yardsticks(utc("2026-12-30T12:50:00"), known) == 1                     # game 3's spread isn't in yet
+    before = (ledger.folder / "yardsticks.csv").read_bytes()
+    assert ledger.add_yardsticks(utc("2026-12-31T12:50:00"), {**known, 1: {**known[1], "line_margin": "9.5"}}) == 0
+    assert (ledger.folder / "yardsticks.csv").read_bytes() == before
+    game = next(g for g in Ledger(ledger.folder).graded() if g["game_id"] == "1")
+    assert game["yardstick"]["line_margin"] == "4.5" and "yardstick" not in game["last"]
