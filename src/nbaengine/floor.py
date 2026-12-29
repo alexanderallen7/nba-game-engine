@@ -20,6 +20,7 @@ MOST_OFF, AVERAGE_OFF = 2.0, 0.75                # minutes. A game outside eithe
 PLAYS = ["game_id", "order_index", "period_number", "start_quarter_seconds_remaining", "home_score", "away_score", "athlete_id_1", "athlete_id_2", "athlete_id_3",
          "is_substitution", "sub_in_player_id", "sub_out_player_id", "is_technical", "offense_team_id", "possession_number"]
 FIVE = [f"{s}{i}" for s in "ha" for i in range(1, 6)]
+GAME = ["game_id", "poss", "poss_2", "home_2", "away_2", "home_4", "away_4", "periods"]
 STINTS = ["game_id", "period", "seconds", "home_points", "away_points", "home_poss", "away_poss", *FIVE]
 
 
@@ -179,8 +180,29 @@ def solve(g: dict[str, np.ndarray], home: int, side_of: dict[int, int], minutes:
     return best
 
 
-def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Every game of a season: the stints of the games that pass, and one line a game on how it went."""
+def shape(g: dict[str, np.ndarray]) -> tuple | None:
+    """How a game went: possessions a team, in all and by two minutes left in the fourth, and the score then and at the end
+    of regulation."""
+    period, clock, poss = g["period_number"], g["start_quarter_seconds_remaining"], g["possession_number"]
+    ends = (poss > 0) & np.r_[poss[1:] != poss[:-1], True] & (g["offense_team_id"] > 0)
+    early, regular = (period < 4) | ((period == 4) & (clock >= 120)), period <= 4
+    if not early.any() or period.max() < 4:
+        return None
+    top = lambda c, k: int(g[c][k].max())                              # noqa: E731
+    return (ends.sum() / 2, (ends & early).sum() / 2, top("home_score", early), top("away_score", early), top("home_score", regular), top("away_score", regular), int(period.max()))
+
+
+def overtimes(g: dict[str, np.ndarray]) -> list[tuple[int, int]]:
+    """Each overtime's points, home and away."""
+    period, out = g["period_number"], []
+    for q in range(5, int(period.max()) + 1):
+        a, b = period < q, period <= q
+        out.append((int(g["home_score"][b].max() - g["home_score"][a].max()), int(g["away_score"][b].max() - g["away_score"][a].max())))
+    return out
+
+
+def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Every game of a season: the stints of the games that pass, how each rebuild went, how each game went, and every overtime."""
     plays = pd.read_parquet(Path(raw) / f"play_by_play_{year}.parquet", columns=[*PLAYS, "home_team_id", "away_team_id"])
     plays = plays[plays.home_team_id.isin(config.TEAMS) & plays.away_team_id.isin(config.TEAMS)].sort_values(["game_id", "order_index"], kind="stable")
     box = read_box(Path(raw) / f"player_box_{year}.parquet")
@@ -194,9 +216,12 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
     homes = plays.home_team_id.to_numpy(np.int64)
     del plays
     cut = np.r_[0, np.flatnonzero(ids[1:] != ids[:-1]) + 1, len(ids)]
-    rows, log = [], []
+    rows, log, games, extra = [], [], [], []
     for a, b in itertools.pairwise(cut):
-        gid = int(ids[a])
+        gid, g = int(ids[a]), {c: v[a:b].copy() for c, v in cols.items()}
+        if (how := shape(g)) is not None:
+            games.append((gid, *how))
+            extra += [(gid, *p) for p in overtimes(g)]
         sheet = sheets.get(gid)
         if sheet is None:
             log.append((gid, "no box score", np.nan, np.nan, 0))
@@ -206,7 +231,7 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
         who, mins, start = sheet.athlete_id.to_numpy(np.int64).tolist(), sheet.minutes.to_numpy(float).tolist(), sheet.starter.to_numpy(bool)
         side_of, minutes = dict(zip(who, side.tolist())), dict(zip(who, mins))
         began = tuple({p for p, s, k in zip(who, start, side) if s and k == z} for z in (0, 1))
-        got = solve({c: v[a:b].copy() for c, v in cols.items()}, home, side_of, minutes, began)
+        got = solve(g, home, side_of, minutes, began)
         if got is None:
             log.append((gid, "a side never came to five", np.nan, np.nan, 0))
             continue
@@ -218,4 +243,4 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
         log.append((gid, why, off.max(), off.mean(), len(stints)))
         if not why:
             rows += [(gid, *s) for s in stints]
-    return pd.DataFrame(rows, columns=STINTS), pd.DataFrame(log, columns=["game_id", "why", "most_off", "average_off", "stints"])
+    return pd.DataFrame(rows, columns=STINTS), pd.DataFrame(log, columns=["game_id", "why", "most_off", "average_off", "stints"]), pd.DataFrame(games, columns=GAME), pd.DataFrame(extra, columns=["game_id", "home", "away"])

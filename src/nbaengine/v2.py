@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import itertools
 import json
@@ -90,13 +91,16 @@ class Sheet:
                     np.array(side, int), np.array(player, np.int64), np.array(minutes, float), dict(zip(KINDS, f.T)), *f.T[len(KINDS):])
 
 
-def gather(boxes, injuries: pd.DataFrame | None = None, book: Book | None = None, habits: Habits | None = None, teams=config.TEAMS) -> tuple[pd.DataFrame, Rows, Book, Habits]:
-    """Every game of a day is written down before any of that day's results are added."""
+def gather(boxes, injuries: pd.DataFrame | None = None, book: Book | None = None, habits: Habits | None = None, teams=config.TEAMS, starts: dict | None = None) -> tuple[pd.DataFrame, Rows, Book, Habits]:
+    """Every game of a day is written down before any of that day's results are added. `starts` collects the ratings as they
+    stood when each season began."""
     book, habits, news, games, sheet = book or Book(), habits or Habits(), News(injuries), [], Sheet()
     for box in boxes:
         for _, today in itertools.groupby(games_in(box, teams=teams), key=lambda g: g.day):
             today = list(today)
             if today[0].season != book.season:
+                if starts is not None:
+                    starts[today[0].season] = copy.deepcopy(book)
                 book.new_season(today[0].season)
                 habits.new_season()
             known = news.on(str(today[0].day))
@@ -154,9 +158,10 @@ def fit_listed(rows: Rows, told: dict, sides: np.ndarray) -> dict:
 
 
 def summed(rows: Rows, a: Lineup, minutes: np.ndarray, sides: int) -> np.ndarray:
-    """Each side's 14 stats over its expected minutes. A side nobody is known on gets the league average."""
-    out = np.tile(PRIOR * TEAM_MINUTES, (sides, 1))
-    for i in range(len(STATS)):
+    """Each side's stats over its expected minutes. A side nobody is known on gets the league average."""
+    wide = rows.rates.shape[1]
+    out = np.tile(np.r_[PRIOR * TEAM_MINUTES, np.zeros(wide - len(STATS))], (sides, 1))
+    for i in range(wide):
         out[a.sides, i] = np.bincount(a.side, minutes * rows.rates[a.at, i])
     return out
 
