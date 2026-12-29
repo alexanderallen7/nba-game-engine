@@ -2,7 +2,7 @@
 
 Each stretch with the same ten players gives two observations, one for each team's possessions. Every player gets an
 offense and a defense rating in points per 100 possessions against an average player, both from one ridge regression.
-Without much evidence a rating stays near what his box scores say he should be, and it moves away as possessions add up.
+Shooting luck is taken out first (see shooting.py). Without much evidence a rating stays near what his box scores say he should be, and it moves away as possessions add up.
 Only this season's stretches and the three seasons before it are used, and old ones count for less.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ def observe(stints: pd.DataFrame, day: np.ndarray, season: np.ndarray, ids: np.n
     level = 2 * n + season - (now - WINDOW)
     home = np.full(len(five), 2 * n + LEVELS)
     parts = []
-    for off, dfn, pts, poss, at_home in ((five[:, :5], five[:, 5:], stints.home_points, stints.home_poss, 1.0), (five[:, 5:], five[:, :5], stints.away_points, stints.away_poss, -1.0)):
+    for off, dfn, pts, poss, at_home in ((five[:, :5], five[:, 5:], stints.home_points + stints.home_luck, stints.home_poss, 1.0), (five[:, 5:], five[:, :5], stints.away_points + stints.away_luck, stints.away_poss, -1.0)):
         ok, w = poss.to_numpy() > 0, poss.to_numpy(float)
         x = np.column_stack([off, dfn + n, level, home])[ok]
         sign = np.tile(np.r_[np.ones(5), -np.ones(5), 1.0, at_home / 2], (len(x), 1))
@@ -107,18 +107,36 @@ def number(days) -> np.ndarray:
     return np.asarray(days, "datetime64[D]").astype(int)
 
 
-def today(stints: pd.DataFrame, days: np.ndarray, seasons: np.ndarray, book: Book, weights: np.ndarray, day: str, season: int, spread: bool = False) -> tuple[dict[int, np.ndarray], Floor, np.ndarray, np.ndarray | None]:
-    """Everyone's ratings on the morning of a day, from the stretches before it. The live job's way in: the same sums as
-    history's, added all at once."""
-    now = int(number(day))
-    ok = (days < now) & (seasons >= season - WINDOW) & (seasons <= season)
-    stints = stints[ok]
-    ids = np.unique(np.concatenate([stints[FIVE].to_numpy(np.int64).ravel(), np.array(sorted(book.players), np.int64)]))
-    floor = Floor(ids)
-    floor.day = now
-    floor.add(observe(stints, days[ok], seasons[ok], ids, season))
-    x, back = floor.solve(rates_of(book, ids), weights, spread)
-    return dict(zip(ids.tolist(), floor.ratings(x))), floor, x, back
+class Now(NamedTuple):
+    """Where the ratings stand on a morning."""
+    ids: np.ndarray
+    ratings: np.ndarray          # offense and defense, in the order of `ids`
+    cover: np.ndarray            # how unsure each one is, and how their errors move together: all the offense, then all the defense
+    path: list[tuple[str, np.ndarray]]       # the same ratings on earlier dates
+
+
+def track(stints: pd.DataFrame, book: Book, games: list, weights: np.ndarray, dates: list[str], season: int, also=()) -> Now:
+    """The live job's way in: ratings on each date, from the stints before it. The last date is today. `stints` has a day number
+    and a season, `book` stands at the start of the season and moves on through `games`, and `also` has players who might
+    play tonight and haven't been on the floor in these seasons. The sums are the same as history's."""
+    stints = stints[(stints.season >= season - WINDOW) & (stints.season <= season)]
+    ids = np.unique(np.concatenate([stints[FIVE].to_numpy(np.int64).ravel(), np.array(sorted(also), np.int64)]))
+    o, floor, path, seen, x, back = observe(stints, stints.day.to_numpy(), stints.season.to_numpy(), ids, season), Floor(ids), [], 0, None, None
+    before = -np.inf
+    for date in dates:
+        d = int(number(date))
+        floor.fade(d)
+        new = (o.day >= before) & (o.day < d)
+        floor.add(Obs(*(c[new] for c in o)))
+        while seen < len(games) and number(games[seen].day) < d:
+            book.add(games[seen])
+            seen += 1
+        x, back = floor.solve(rates_of(book, ids), weights, spread=date == dates[-1])
+        path.append((date, floor.ratings(x)))
+        before = d
+    used, n = o.day < before, 2 * len(ids)
+    miss = (o.points - (x[o.x] * o.sign).sum(1))[used]
+    return Now(ids, path[-1][1], back[:n, :n] * float(np.mean(o.poss[used] * miss ** 2)), path[:-1])
 
 
 # ------------------------------------------------------------------------------------------- history
@@ -146,7 +164,7 @@ def lessons(games: pd.DataFrame, side: np.ndarray, player: np.ndarray, rates: np
     for y in np.unique(season):
         s = season == y
         xx, xy = np.zeros((2 * k + 2, 2 * k + 2)), np.zeros(2 * k + 2)
-        for off, dfn, pts, poss, h in ((sums[0], sums[1], stints.home_points, stints.home_poss, .5), (sums[1], sums[0], stints.away_points, stints.away_poss, -.5)):
+        for off, dfn, pts, poss, h in ((sums[0], sums[1], stints.home_points + stints.home_luck, stints.home_poss, .5), (sums[1], sums[0], stints.away_points + stints.away_luck, stints.away_poss, -.5)):
             w, p = poss.to_numpy(float)[s], pts.to_numpy(float)[s]
             x = np.column_stack([off[s], -dfn[s], np.ones(s.sum()), np.full(s.sum(), h)])
             xx += (x * w[:, None]).T @ x

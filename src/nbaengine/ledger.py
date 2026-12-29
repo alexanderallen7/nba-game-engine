@@ -5,6 +5,8 @@
   live/results.csv     final scores, with the day each was read. A corrected score is a new row
   live/runs.csv        every run of the job: what it read, what it added, what hadn't changed
   live/slate.json      the day's games, for the page
+  live/tonight.json    what the player page needs to work a game out again. Replaced on every run
+  live/players.json    everyone's ratings. Replaced on every run
   live/start.json      when the record began
 
 Each forecast's hash covers its own row and the hash of the row before it, so changing an old row breaks every hash
@@ -20,12 +22,12 @@ from pathlib import Path
 
 CUTOFF = dt.timedelta(minutes=10)                # nothing is published this close to tip, or after it
 FIRST = "0" * 64
-FORECAST = ("n", "made_at", "version", "model", "game_id", "date", "tip", "away", "home", "p_home", "margin", "total", "p_home_elo", "margin_elo",
+FORECAST = ("n", "made_at", "version", "model", "game_id", "date", "tip", "away", "home", "p_home", "margin", "total", "margin_low", "margin_high", "total_low", "total_high", "p_home_elo", "margin_elo",
             "lineup_from", "list_day", "results_through", "results_missing", "lineup", "prev", "hash")
 NUMBERS = ("p_home", "margin", "total")          # what a reader sees
 RESULT = ("game_id", "season_type", "date", "tip", "away", "home", "away_score", "home_score", "read_at")
 RUN = ("run_at", "run_id", "commit", "date", "games", "added", "unchanged", "too_late", "list_day", "results_through", "results_missing", "results_added",
-       "box_sha256", "schedule_sha256", "injuries_sha256", "note")
+       "box_sha256", "schedule_sha256", "injuries_sha256", "plays_sha256", "note")
 
 
 class LedgerError(Exception):

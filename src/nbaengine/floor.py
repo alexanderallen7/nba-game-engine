@@ -3,7 +3,9 @@
 The files say who started the game and who subbed in and out. They don't say who started each later quarter, so that is
 worked out: a player who does something, or is subbed out, before he is ever subbed in must have started the quarter. If
 that finds fewer than five, the rest never touched the ball all quarter, and they are the players whose box score minutes
-come up short. The result is a table of stints, stretches with the same ten players, with time, points and possessions.
+come up short. The result is a table of stints, stretches with the same ten players, with time, points, shooting luck and
+possessions. A possession belongs to the stint it ends in, so a free throw shot right after a substitution can
+fall in a stint with no possession. Those are about 1.5% of points, and the ratings leave them out.
 """
 from __future__ import annotations
 
@@ -12,8 +14,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
-from . import config
+from . import config, shooting
 from .sources import read_box
 
 MOST_OFF, AVERAGE_OFF = 2.0, 0.75                # minutes. A game outside either is left out
@@ -21,7 +24,7 @@ PLAYS = ["game_id", "order_index", "period_number", "start_quarter_seconds_remai
          "is_substitution", "sub_in_player_id", "sub_out_player_id", "is_technical", "offense_team_id", "possession_number"]
 FIVE = [f"{s}{i}" for s in "ha" for i in range(1, 6)]
 GAME = ["game_id", "poss", "poss_2", "home_2", "away_2", "home_4", "away_4", "periods"]
-STINTS = ["game_id", "period", "seconds", "home_points", "away_points", "home_poss", "away_poss", *FIVE]
+STINTS = ["game_id", "period", "seconds", "home_points", "away_points", "home_luck", "away_luck", "home_poss", "away_poss", *FIVE]
 
 
 def length(period: int) -> int:
@@ -132,7 +135,8 @@ def rebuild(g: dict[str, np.ndarray], home: int, side_of: dict[int, int], minute
                 continue
             if len(ten[0]) != 5 or len(ten[1]) != 5:
                 return None
-            out.append((q, t - t2, *points, *p, *sorted(ten[0]), *sorted(ten[1])))
+            luck = (float(before(g["home_luck"], b) - before(g["home_luck"], a)), float(before(g["away_luck"], b) - before(g["away_luck"], a)))
+            out.append((q, t - t2, *points, *luck, *p, *sorted(ten[0]), *sorted(ten[1])))
     return out, {p: s / 60 for p, s in total.items()}
 
 
@@ -188,7 +192,7 @@ def shape(g: dict[str, np.ndarray]) -> tuple | None:
     early, regular = (period < 4) | ((period == 4) & (clock >= 120)), period <= 4
     if not early.any() or period.max() < 4:
         return None
-    top = lambda c, k: int(g[c][k].max())                              # noqa: E731
+    top = lambda c, k: int(g[c][k].max())
     return (ends.sum() / 2, (ends & early).sum() / 2, top("home_score", early), top("away_score", early), top("home_score", regular), top("away_score", regular), int(period.max()))
 
 
@@ -201,9 +205,13 @@ def overtimes(g: dict[str, np.ndarray]) -> list[tuple[int, int]]:
     return out
 
 
-def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Every game of a season: the stints of the games that pass, how each rebuild went, how each game went, and every overtime."""
-    plays = pd.read_parquet(Path(raw) / f"play_by_play_{year}.parquet", columns=[*PLAYS, "home_team_id", "away_team_id"])
+def season(year: int, raw: Path = config.RAW, career: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Every game of a season: the stints of the games that pass, how each rebuild went, how each game went, every overtime,
+    and every shooter's tries by day. `career` has the shooters' makes and tries before this season."""
+    path = Path(raw) / f"play_by_play_{year}.parquet"
+    have = set(pq.read_schema(path).names)
+    plays = pd.read_parquet(path, columns=[*PLAYS, "home_team_id", "away_team_id", *(c for c in shooting.COLUMNS if c in have)])
+    plays = plays.assign(**{c: np.nan for c in shooting.COLUMNS if c not in have})
     plays = plays[plays.home_team_id.isin(config.TEAMS) & plays.away_team_id.isin(config.TEAMS)].sort_values(["game_id", "order_index"], kind="stable")
     box = read_box(Path(raw) / f"player_box_{year}.parquet")
     box = box[box.team_id.isin(config.TEAMS)]
@@ -214,6 +222,10 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
         v = plays[c]
         cols[c] = v.eq(True).to_numpy(bool) if c.startswith("is_") else v.fillna(0).to_numpy(float) if c == "start_quarter_seconds_remaining" else v.fillna(0).to_numpy(np.int64)
     homes = plays.home_team_id.to_numpy(np.int64)
+    kind, made = shooting.shots(plays)
+    by, day = cols["athlete_id_1"], plays.game_id.map(box.drop_duplicates("game_id").set_index("game_id").day).to_numpy()
+    tries = shooting.attempts(kind, made, by, day)
+    luck = shooting.luck(kind, made, by, day, shooting.averages(tries, career))
     del plays
     cut = np.r_[0, np.flatnonzero(ids[1:] != ids[:-1]) + 1, len(ids)]
     rows, log, games, extra = [], [], [], []
@@ -230,6 +242,8 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
         side = np.where(sheet.team_id.to_numpy() == home, 0, 1)
         who, mins, start = sheet.athlete_id.to_numpy(np.int64).tolist(), sheet.minutes.to_numpy(float).tolist(), sheet.starter.to_numpy(bool)
         side_of, minutes = dict(zip(who, side.tolist())), dict(zip(who, mins))
+        shooter = np.array([side_of.get(p, 2) for p in g["athlete_id_1"].tolist()])
+        g["home_luck"], g["away_luck"] = (np.cumsum(luck[a:b] * (shooter == z)) for z in (0, 1))
         began = tuple({p for p, s, k in zip(who, start, side) if s and k == z} for z in (0, 1))
         got = solve(g, home, side_of, minutes, began)
         if got is None:
@@ -243,4 +257,4 @@ def season(year: int, raw: Path = config.RAW) -> tuple[pd.DataFrame, pd.DataFram
         log.append((gid, why, off.max(), off.mean(), len(stints)))
         if not why:
             rows += [(gid, *s) for s in stints]
-    return pd.DataFrame(rows, columns=STINTS), pd.DataFrame(log, columns=["game_id", "why", "most_off", "average_off", "stints"]), pd.DataFrame(games, columns=GAME), pd.DataFrame(extra, columns=["game_id", "home", "away"])
+    return pd.DataFrame(rows, columns=STINTS), pd.DataFrame(log, columns=["game_id", "why", "most_off", "average_off", "stints"]), pd.DataFrame(games, columns=GAME), pd.DataFrame(extra, columns=["game_id", "home", "away"]), tries

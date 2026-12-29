@@ -109,7 +109,7 @@ def measure(games: pd.DataFrame) -> Spread:
     """The spread, from earlier games' misses. `games` has the forecasts, the score with two minutes left, the possessions
     by then, and a weight. If possessions were independent, games would be wider than they are: teams that fall behind catch
     up more than luck explains. So the spread comes from how far off forecasts have been, all causes together."""
-    mean = lambda v: float(np.average(v, weights=games.w))                                                              # noqa: E731
+    mean = lambda v: float(np.average(v, weights=games.w))
     m2, t2 = (games.home_2 - games.away_2).to_numpy(float), (games.home_2 + games.away_2).to_numpy(float)
     early = mean(m2 * games.m) / mean(games.m ** 2), mean(t2 * games.t) / mean(games.t ** 2)
     n, miss = games.n.to_numpy(float), m2 - early[0] * games.m

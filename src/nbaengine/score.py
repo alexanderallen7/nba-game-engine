@@ -43,6 +43,22 @@ def day_range(values, days, draws: int = DRAWS, seed: int = SEED) -> tuple[float
     return float(low), float(high)
 
 
+def share_closed(first, engine, line, days, draws: int = DRAWS, seed: int = SEED) -> tuple[float, float, float]:
+    """The part of the gap between a first forecast and the line that a second one closes, with a 95% range from
+    resampling whole game days. All three are scores for the same games, lower being better."""
+    code, _ = pd.factorize(np.asarray(days))
+    a, b = np.asarray(first, float) - np.asarray(engine, float), np.asarray(first, float) - np.asarray(line, float)
+    up, down = np.bincount(code, a), np.bincount(code, b)
+    rng = np.random.default_rng(seed)
+    out = np.empty(draws)
+    for i in range(0, draws, 500):
+        n = min(500, draws - i)
+        take = rng.integers(0, len(up), (n, len(up)))
+        out[i:i + n] = up[take].sum(1) / down[take].sum(1)
+    low, high = np.quantile(out, [.025, .975])
+    return float(a.sum() / b.sum()), float(low), float(high)
+
+
 def no_margin(money_home, money_away) -> np.ndarray:
     """A pair of American moneylines as the home team's win probability, with the bookmaker's margin taken out in proportion."""
     def side(m):

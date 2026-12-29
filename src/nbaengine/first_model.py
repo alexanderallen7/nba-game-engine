@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from . import config
@@ -102,7 +101,7 @@ def forecasts(raw: Path = config.RAW, seasons=range(config.FIRST_SEASON, config.
         base, held = learn.iloc[:cut], learn.iloc[cut:]
         mu, sd = base[cols].mean(), base[cols].std(ddof=0)
         m = LogisticRegression(C=1.0, max_iter=1000).fit((base[cols] - mu) / sd, base.win)
-        raw_ = lambda d: m.decision_function((d[cols] - mu) / sd).reshape(-1, 1)       # noqa: E731, B023
+        raw_ = lambda d: m.decision_function((d[cols] - mu) / sd).reshape(-1, 1)       # noqa: B023
         fix = LogisticRegression().fit(raw_(held), held.win)
         out.append(use[["game_id", "season", "day", "win"]].assign(p_first=fix.predict_proba(raw_(use))[:, 1]))
     return pd.concat(out, ignore_index=True)
