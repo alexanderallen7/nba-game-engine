@@ -96,11 +96,12 @@
   room.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-id]");
     if (!b) return;
+    gone = false;
     if (b.dataset.move === "undo") delete moves[b.dataset.id]; else moves[b.dataset.id] = b.dataset.move;
     draw();
     save();
   });
-  $("reset").addEventListener("click", function () { moves = {}; draw(); save(); $("game").focus(); });
+  $("reset").addEventListener("click", function () { moves = {}; gone = false; draw(); save(); $("game").focus(); });
   $("game").addEventListener("input", function () { pick(this.value); save(); });
   window.addEventListener("hashchange", function () { var s = saved(); pick(s.game, s.moves); });
 

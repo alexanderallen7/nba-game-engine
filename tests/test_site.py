@@ -26,7 +26,7 @@ def test_every_page_builds_and_every_number_checks_out(week, tmp_path):
     used = sitebuild.build(week, tmp_path / "out")
     assert set(used) == {name for name, _ in sitebuild.PAGES} and all(used.values())
     page = (tmp_path / "out" / "record.html").read_text(encoding="utf-8")
-    assert "Missed" in page and "no confirmed score yet" in page and "Last one before tip" in page
+    assert "Missed" in page and "no score yet" in page and "Last one before tip" in page
 
 
 def test_the_site_builds_before_the_first_run(tmp_path):

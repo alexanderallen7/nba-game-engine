@@ -42,7 +42,7 @@
   <thead><tr><th scope="col">Date</th><th scope="col">Final score</th><th scope="col" class="num">Win chance</th><th scope="col" class="num">Margin</th><th scope="col" class="num">Total</th><th scope="col" class="num">Margin miss</th><th scope="col" class="num">Total miss</th></tr></thead>
   <tbody>
   {% for x in waiting|reverse %}
-  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}, no confirmed score yet</td>{{ says(x) }}<td colspan="2"></td></tr>
+  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}, no score yet</td>{{ says(x) }}<td colspan="2"></td></tr>
   {% endfor %}
   {% for g in done %}
   {% set ref = "g.%s.%s."|format(g.game_id, g.date) %}
