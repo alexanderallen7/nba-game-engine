@@ -7,6 +7,7 @@ stood when this season began.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 from pathlib import Path
 
@@ -52,14 +53,17 @@ def before(book: Book, game: Game, lists: dict | None, max_age: int, drop_moved:
 
 
 def replay(boxes, lists: dict | None = None, book: Book | None = None, max_age: int = 2, drop_moved: bool = True, teams=config.TEAMS) -> tuple[pd.DataFrame, Book]:
-    """Walk through games in order. Each row is written before the game's own result is added."""
+    """Walk through the days in order. Every game of a day is written down before any of that day's results are added, so
+    an evening game never knows about an afternoon one."""
     book, rows = book or Book(), []
     for box in boxes:
-        for game in games_in(box, teams=teams):
-            if game.season != book.season:
-                book.new_season(game.season)
-            rows.append(before(book, game, lists, max_age, drop_moved))
-            book.add(game)
+        for _, today in itertools.groupby(games_in(box, teams=teams), key=lambda g: g.day):
+            today = list(today)
+            if today[0].season != book.season:
+                book.new_season(today[0].season)
+            rows += [before(book, game, lists, max_age, drop_moved) for game in today]
+            for game in today:
+                book.add(game)
     t = pd.DataFrame(rows, columns=COLUMNS)
     return t.assign(day=pd.to_datetime(t.day), win=(t.home_score > t.away_score).astype(int), margin=t.home_score - t.away_score, total=t.home_score + t.away_score), book
 

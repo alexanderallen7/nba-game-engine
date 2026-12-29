@@ -65,3 +65,20 @@ def test_all_star_sides_are_left_out(box):
     odd.loc[(odd.game_id == gid) & (odd.home_away == "home"), "team_id"] = 32
     assert gid not in set(v1.replay([odd])[0].game_id)
     assert gid in set(v1.replay([box])[0].game_id)
+
+
+def test_an_evening_game_never_knows_about_an_afternoon_one(box):
+    """A player leaves one team and plays for another in an earlier game on the same day. That morning nobody knew."""
+    day = pd.Timestamp("2026-11-06")
+    games = box[box.day == day].drop_duplicates(["game_id", "team_id"])
+    first, last = games.game_id.iloc[0], games.game_id.iloc[-1]
+    new_team, old_team = int(games[games.game_id == first].team_id.iloc[0]), int(games[games.game_id == last].team_id.iloc[0])
+    before = box[(box.day < day) & (box.team_id == old_team) & (box.minutes > 20)]
+    mover = int(before.athlete_id.iloc[-1])
+    moved = box.copy()
+    here = (moved.game_id == first) & (moved.team_id == new_team)
+    moved.loc[moved.index[here][0], "athlete_id"] = mover
+    moved = moved[~((moved.day == day) & (moved.team_id == old_team) & (moved.athlete_id == mover))]
+    known = [*v1.TEAM, *v1.diff("last"), *v1.diff("list")]
+    a, b = (v1.replay([x])[0].set_index("game_id").loc[last, known].astype(float) for x in (box, moved))
+    pd.testing.assert_series_equal(a, b)

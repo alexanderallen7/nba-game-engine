@@ -56,7 +56,7 @@ This season before the live record began.
 | `season.elo.brier` | 0.2263 | Brier score, Elo and rest, this season before the live record, with an injury list no more than two days old | `study.run` |
 | `season.elo.margin` | 11.38 | average miss on the margin in points, Elo and rest, this season before the live record, with an injury list no more than two days old | `study.run` |
 | `season.gain` | 0.0016 | how much lower the Brier score is with that morning's list than with the last game's lineup | `study.run` |
-| `season.gain_high` | 0.0053 | top of its 95% range | `study.run` |
+| `season.gain_high` | 0.0054 | top of its 95% range | `study.run` |
 | `season.gain_low` | -0.0022 | bottom of its 95% range | `study.run` |
 | `season.games` | 478 | games: this season before the live record, with an injury list no more than two days old | `study.run` |
 | `season.last.auc` | 0.715 | AUC, players, last game's lineup, this season before the live record, with an injury list no more than two days old | `study.run` |

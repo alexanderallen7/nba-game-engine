@@ -4,6 +4,7 @@ Runs on the laptop, because the older closing lines aren't in the repository. Th
 """
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import pandas as pd
@@ -31,7 +32,10 @@ def register(res: Results, group: str, d: pd.DataFrame, names, what: str, win=Tr
 def run(odds: Path, raw: Path = config.RAW, results: Path = config.RESULTS, models: Path = config.MODELS, through: str = "2026-12-28") -> pd.DataFrame:
     seasons = range(config.FIRST_SEASON, config.SEASON + 1)
     lists = sources.out_lists(sources.read_injuries(raw / f"injuries_{config.SEASON}.parquet"))
-    games, _ = v1.replay((sources.read_box(raw / f"player_box_{y}.parquet") for y in seasons), lists)
+    earlier, book = v1.replay(sources.read_box(raw / f"player_box_{y}.parquet") for y in seasons[:-1])
+    ready = copy.deepcopy(book)                                        # the live job starts from the ratings as last season left them
+    this, _ = v1.replay([sources.read_box(raw / f"player_box_{config.SEASON}.parquet")], lists, book)
+    games = pd.concat([earlier, this], ignore_index=True)
     leveled, _ = v1.add_levels(games, v1.HALF_LIFE)
     games = v1.walk_total(v1.walk(leveled))
     res = Results(results / "study.json")
@@ -66,9 +70,7 @@ def run(odds: Path, raw: Path = config.RAW, results: Path = config.RESULTS, mode
         res.add(f"season.{key}", value, fmt(value, 4), "study.run", note)
 
     model = v1.freeze(games)
-    # The live job starts from the ratings as they stood when last season ended.
-    _, book = v1.replay(sources.read_box(raw / f"player_box_{y}.parquet") for y in range(config.FIRST_SEASON, config.SEASON))
-    v1.save_model(model, book, models)
+    v1.save_model(model, ready, models)
     res.add("model.games", model["games"], fmt(model["games"]), "study.run", "games version 1 was fit on, 2008-09 to 2025-26, playoffs included")
     box_rows = sum(len(pd.read_parquet(raw / f"player_box_{y}.parquet", columns=["game_id"])) for y in seasons)
     res.add("data.box_rows", box_rows, fmt(box_rows), "study.run", "player lines of box scores read, 2007-08 to this season")

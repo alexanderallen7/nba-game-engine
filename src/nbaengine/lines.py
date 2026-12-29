@@ -22,7 +22,7 @@ def closing(path: Path) -> pd.DataFrame:
 
 
 def matched(games: pd.DataFrame, path: Path) -> pd.DataFrame:
-    g = games[games.season_type == config.REGULAR].copy()
+    g = games[(games.season_type == config.REGULAR) & games.home_id.isin(config.TEAMS) & games.away_id.isin(config.TEAMS)].copy()
     g["home"], g["away"] = g.home.str.lower().replace(RENAMED), g.away.str.lower().replace(RENAMED)
     return g.merge(closing(path), on=["day", "home", "away"], validate="one_to_one")
 
