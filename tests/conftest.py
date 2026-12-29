@@ -1,6 +1,9 @@
 import datetime as dt
+import os
 import shutil
 from pathlib import Path
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")         # before numpy loads. More threads than free cores makes the tests crawl
 
 import pandas as pd
 import pytest
