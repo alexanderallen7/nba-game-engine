@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block about %}How the NBA Game Engine rates players, sets lineups and posts its forecasts.{% endblock %}
+{% block main %}
+<h1>Methods</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>Version 1 rates each player from his box scores, adds up the players it expects on the floor, and puts that beside each team's record and rest. It was fit on {{ r("model.games") }} games from earlier seasons, and nothing in it was fit to this one.</p>
+</div>
+
+<h2>Rating a player</h2>
+<p>I keep {{ c("v1.STAT_COUNT") }} box score stats for each player, per minute: points, shots, free throws, rebounds, assists, steals, blocks, turnovers, fouls and plus-minus. Recent games count more. Each one counts {{ c("book.DECAY", "3") }} as much as the next.</p>
+<p>A player with few minutes hasn't shown much, so everyone starts with {{ c("book.PRIOR_MINUTES") }} minutes of league-average play mixed in. Over a summer a player keeps {{ c("book.CARRY", "pct") }} of the weight of his history.</p>
+
+<h2 id="lineups">Who plays, and how much</h2>
+<p>The lineup is everyone who played in the team's last {{ c("book.RECENT") }} games, except players listed as out or suspended and players who have since played for another team. Players listed as day-to-day count as playing.</p>
+<p>Minutes come from a moving average of each player's recent games, scaled so the team adds up to {{ c("book.TEAM_MINUTES") }}. That spreads minutes too thin when a team has used many players, and it doesn't yet hand a missing starter's minutes to his likely replacement. Better minutes are next on the list.</p>
+<p>The injury list is saved once a day, around 1:45 AM Eastern. News from later in the day isn't in it.</p>
+
+<h2>From players to a forecast</h2>
+<p>Each team's stats are added up over its expected minutes. The gap between the teams, their Elo ratings, their days of rest and any back-to-back go into two regressions, one for the win probability and one for the margin. On past games the two favored different teams {{ r("history.disagree") }} of the time, mostly in games near even.</p>
+<p>The total starts from the league's recent average and moves up or down with what the two lineups usually produce.</p>
+
+<h2>Rules for the record</h2>
+<ul>
+  <li>A game is forecast on its own day, starting early in the morning. Nothing goes up within {{ c("ledger.CUTOFF") }} minutes of tip.</li>
+  <li>When the numbers or the lineup change later in the day, a new forecast goes up next to the old one. The first and the last are both graded.</li>
+  <li>If no forecast made it up in time, the game is marked missed and stays that way.</li>
+  <li>If a game is postponed, its forecast is void and it starts over on the new date.</li>
+  <li>A new version of the model starts on the day I switch it on. Old forecasts keep the version that made them.</li>
+</ul>
+<p>I wrote these down before the first forecast, along with how everything is scored. They're in <a href="{{ repo }}/blob/main/docs/plan.md">the plan</a>, which also lists each change since.</p>
+
+<h2>Where the data comes from</h2>
+<p>Box scores, the schedule and the daily injury list come from <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>, which collects them from ESPN and shares them under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I read {{ r("data.box_rows") }} player box score lines going back to 2007-08 and changed them only by adding them up. The older closing lines come from <a href="https://www.kaggle.com/datasets/cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024">a public domain file on Kaggle</a>.</p>
+<p>I left out the league's own injury report, which would help because it comes out during the day. NBA.com's terms don't allow republishing it on another site.</p>
+<p>Every number on these pages is read from <a href="{{ repo }}/blob/main/RESULTS.md">the results file</a> or the stored forecasts, and the site won't build if one doesn't match.</p>
+{% endblock %}

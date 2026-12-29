@@ -40,7 +40,7 @@ class Results:
         self.path, self.entries = Path(path), {}
 
     @classmethod
-    def load(cls, path: Path) -> "Results":
+    def load(cls, path: Path) -> Results:
         r = cls(path)
         if r.path.exists():
             r.entries = json.loads(r.path.read_text(encoding="utf-8"))

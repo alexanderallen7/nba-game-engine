@@ -76,7 +76,7 @@ class Book:
             s[1] = s[1] * CARRY
         self.lineups, self.season = {}, season
 
-    def add(self, game: "Game") -> None:
+    def add(self, game: Game) -> None:
         eh, ea = self.elo.get(game.home, ELO_START), self.elo.get(game.away, ELO_START)
         margin = game.home_score - game.away_score
         ahead = eh - ea + HOME_ELO
@@ -101,7 +101,7 @@ class Book:
         return pd.DataFrame(rows, columns=["athlete_id", "season", "team_id", "weight", "minutes", *STATS])
 
     @classmethod
-    def from_saved(cls, players: pd.DataFrame, elo: dict[int, float], last_day: dict[int, str], season: int) -> "Book":
+    def from_saved(cls, players: pd.DataFrame, elo: dict[int, float], last_day: dict[int, str], season: int) -> Book:
         b = cls()
         stats = players[STATS].to_numpy(float)
         b.players = {int(r.athlete_id): [float(r.weight), stats[i].copy(), float(r.minutes), int(r.team_id), int(r.season)]

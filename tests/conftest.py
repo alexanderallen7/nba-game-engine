@@ -12,7 +12,7 @@ NAMES = {k: Path(v).name for k, v in sources.files(config.SEASON).items()}
 
 
 def utc(text: str) -> dt.datetime:
-    return dt.datetime.fromisoformat(text).replace(tzinfo=dt.timezone.utc)
+    return dt.datetime.fromisoformat(text).replace(tzinfo=dt.UTC)
 
 
 @pytest.fixture(scope="session")

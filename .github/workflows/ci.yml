@@ -1,0 +1,61 @@
+name: CI
+
+# Runs on small sample files kept in tests/fixtures. Nothing is downloaded.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install
+        run: pip install -e ".[dev]" -c constraints.txt
+      - name: Tests
+        run: python -m pytest
+      # Fails if any stored forecast was changed.
+      - name: Check the ledger
+        run: python -m nbaengine verify
+      # Fails if a page shows a number that can't be traced.
+      - name: Build the site
+        run: python -m nbaengine site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # In the repository settings, Pages must have its source set to "GitHub Actions".
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

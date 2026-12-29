@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "court.html" import strip %}
+{% macro side(lineup, n, where, team) %}
+<div class="side">
+  <h3>{{ team }}</h3>
+  <table class="minutes">
+    <thead><tr><th scope="col">Player</th><th scope="col" class="num">Minutes</th></tr></thead>
+    <tbody>
+    {% for id, name, m in lineup.playing %}
+    <tr><td>{{ name }}</td><td class="num">{{ f("l.%s.%s.%d"|format(n, where, loop.index0), "0") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="out"><strong>Listed out:</strong> {% if lineup.out %}{% for name, why in lineup.out %}{{ name }} ({{ why|lower }}){{ ", " if not loop.last else "." }}{% endfor %}{% else %}nobody who usually plays.{% endif %}</p>
+</div>
+{% endmacro %}
+{% block main %}
+{% if slate %}
+<h1>{{ long_date(slate.date) }}</h1>
+{% else %}
+<h1>The first forecasts are on their way</h1>
+{% endif %}
+<div class="short">
+  <h2>In short</h2>
+  <p>Each game gets a win probability, an expected margin and an expected total before tip, and a posted forecast never changes.
+  {% if graded %}{{ r("live.graded") }} {{ "game has" if graded == 1 else "games have" }} been graded so far, and the favorite won {{ r("live.right") }}.{% else %}The record is new, so no games have been graded yet.{% endif %}</p>
+</div>
+{% if slate and games %}
+<p class="key">The ball sits nearer the team more likely to win. The home team is on the right, and times are Eastern.</p>
+<div class="games">
+{% for g in games %}
+{% set home, away = teams[g.home], teams[g.away] %}
+<article class="game" aria-label="{{ away }} at {{ home }}">
+  <p class="tip">{{ clock(g.tip) }}{% if g.neutral %}, neutral court{% endif %}{% if g.last and g.tipped %}, under way{% endif %}</p>
+  {% if g.last %}
+  {% set n, p, lead = g.last.n, float(g.last.p_home), leader(g.last, teams) %}
+  <div class="away"><span class="team">{{ away }}</span> <span class="chance{% if p < 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "other_pct") }}</span></div>
+  {{ strip(p, "The ball sits on " ~ lead.p_team ~ "'s side of the court") }}
+  <div class="home"><span class="team">{{ home }}</span> <span class="chance{% if p >= 0.5 %} up{% endif %}">{{ f("f.%s.p_home"|format(n), "pct") }}</span></div>
+  <p class="says">{% if lead.m_team %}{{ lead.m_team }} by {{ f("f.%s.margin"|format(n), "abs1") }}{% else %}Even{% endif %}<span class="total">{{ f("f.%s.total"|format(n), "0") }} total points</span></p>
+  <details>
+    <summary>Lineups and times</summary>
+    <div class="inside">
+      <div class="sides">
+        {{ side(g.lineup.away, n, "away", away) }}
+        {{ side(g.lineup.home, n, "home", home) }}
+      </div>
+      <div class="scroll">
+      <table class="posted">
+        <caption>Forecasts posted for this game</caption>
+        <thead><tr><th scope="col">Posted</th><th scope="col" class="num">{{ home }} win</th><th scope="col" class="num">Margin</th><th scope="col" class="num">Total</th><th scope="col">Injury list from</th><th scope="col">Hash</th></tr></thead>
+        <tbody>
+        {% for x in g.forecasts %}
+        {% set l = leader(x, teams) %}
+        <tr><td>{{ clock(x.made_at) }}</td><td class="num">{{ f("f.%s.p_home"|format(x.n), "pct") }}</td><td class="num">{% if l.m_team %}{{ g.home if l.m_team == home else g.away }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td><td>{% if x.list_day %}{{ short_date(x.list_day) }}{% else %}None. Uses last game's lineup{% endif %}</td><td><code data-id>{{ x.hash[:10] }}</code></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% if g.last.results_missing|int %}<p class="aside">Box scores were in through {{ long_date(g.last.results_through) }} when this was posted. Later games weren't in the ratings yet.</p>{% endif %}
+    </div>
+  </details>
+  {% else %}
+  <div class="away"><span class="team">{{ away }}</span></div><div class="none">
+  {%- if g.status == "off" %}Postponed{% elif g.status == "before" %}Tipped before this record began{% elif g.status == "missed" %}Missed. No forecast went up before tip, and none will be filled in{% else %}No forecast yet{% endif -%}
+  </div><div class="home"><span class="team">{{ home }}</span></div>
+  {% endif %}
+</article>
+{% endfor %}
+</div>
+<p class="source">Minutes in version 1 are spread over everyone who played in a team's last few games, so stars read low. <a href="methods.html#lineups">How lineups are set</a></p>
+{% elif slate %}
+<p>There are no games today.{% if slate.next %} The next ones are on {{ long_date(slate.next.date) }}, and their forecasts go up that morning.{% endif %}</p>
+{% else %}
+<p>The job that posts them hasn't run yet.</p>
+{% endif %}
+{% if slate %}<p class="late" id="late" data-updated="{{ slate.updated_at }}" hidden>This page is behind. The job that updates it runs several times a day, and GitHub hasn't started it in a while.</p>
+<script>(function () { var p = document.getElementById("late"); if (Date.now() - Date.parse(p.dataset.updated) > 14 * 36e5) { p.hidden = false; document.querySelector(".short").after(p); } })();</script>
+<p class="source">Updated {{ long_date(eastern_day(slate.updated_at)) }} at {{ clock(slate.updated_at) }} Eastern. Box scores, schedule and injury list: SportsDataverse.</p>{% endif %}
+{% endblock %}

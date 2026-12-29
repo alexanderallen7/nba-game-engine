@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 DRAWS, SEED = 10_000, 2027
+COIN = 0.25                                      # the Brier score of calling every game even
 
 
 def brier(p, won) -> np.ndarray:

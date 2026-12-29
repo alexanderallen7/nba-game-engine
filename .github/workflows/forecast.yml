@@ -1,0 +1,80 @@
+name: Forecast
+
+# Forecasts the day's games before they start, and grades the ones that have ended.
+#
+# GitHub can start a scheduled job hours late, so there are ten a day, beginning early in the morning. A run that finds
+# nothing new adds no forecast. The injury list is saved around 06:45 UTC and last night's box scores around 12:30.
+
+on:
+  schedule:
+    - cron: "17 7,10 * 1-6,10-12 *"
+    - cron: "47 12,15,17,19,21 * 1-6,10-12 *"
+    - cron: "17 14,23 * 1-6,10-12 *"
+    - cron: "17 1 * 1-6,10-12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      saved: ${{ steps.save.outputs.saved }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main                     # a run that waited in line starts from the newest record
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install
+        run: pip install -e . -c constraints.txt
+      - name: Forecast and grade
+        run: NBAENGINE_COMMIT=$(git rev-parse HEAD) python -m nbaengine live
+      # Saved before anything else happens, so the forecasts are public as soon as they can be.
+      - name: Save the record
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live results/live.json RESULTS.md
+          git commit -m "Forecasts and results, $(date -u '+%Y-%m-%d %H:%M') UTC"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "saved=yes" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Build the site
+        run: python -m nbaengine site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: forecast
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

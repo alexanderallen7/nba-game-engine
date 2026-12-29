@@ -21,6 +21,7 @@ from .sources import STATS, list_for
 KINDS = ("played", "last", "list")
 TEAM = ["elo", "rest_h", "rest_a", "b2b_h", "b2b_a"]
 WIN_C, RIDGE = 0.05, 300.0
+STAT_COUNT = len(STATS)
 VERSION = "1.0"
 
 
@@ -182,7 +183,7 @@ def freeze(games: pd.DataFrame, half_life: int = HALF_LIFE, season: int = config
     train = games[(games.season < season) & (games.season > config.FIRST_SEASON)]
     earlier, level = add_levels(games[games.season < season], half_life)
     earlier = earlier[earlier.season > config.FIRST_SEASON]
-    return {"version": VERSION, "season": season, "fit_on": [int(train.season.min()), int(train.season.max())], "games": int(len(train)), "half_life": half_life,
+    return {"version": VERSION, "season": season, "fit_on": [int(train.season.min()), int(train.season.max())], "games": len(train), "half_life": half_life,
             "elo": fit_one(train, TEAM), **{k: {**fit_one(train, TEAM + diff(k)), "total": fit_total(earlier, k)} for k in ("last", "played")},
             "level": {"weight": level.weight, "sums": list(level.sums)}}
 

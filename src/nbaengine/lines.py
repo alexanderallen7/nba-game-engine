@@ -15,7 +15,7 @@ RENAMED = {"nj": "bkn"}                          # the older file and the box sc
 def closing(path: Path) -> pd.DataFrame:
     """Closing lines by day and teams. The margin is the home team's, so a favored home team is above zero."""
     o = pd.read_csv(path)
-    o = o[o.regular == True].copy()  # noqa: E712
+    o = o[o.regular == True].copy()
     return pd.DataFrame({"day": pd.to_datetime(o.date), "home": o.home.replace(RENAMED), "away": o.away.replace(RENAMED),
                          "line_margin": np.where(o.whos_favored == "home", o.spread, -o.spread), "line_total": o.total,
                          "line_p": no_margin(o.moneyline_home, o.moneyline_away)})

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block about %}How close forecasts from free public data get to the closing line on NBA games.{% endblock %}
+{% macro row(name, group, k, win=true) %}
+<tr><th scope="row">{{ name }}</th>{% if win %}<td class="num">{{ r(group ~ "." ~ k ~ ".auc") if has(group ~ "." ~ k ~ ".auc") else "" }}</td><td class="num">{{ r(group ~ "." ~ k ~ ".brier") if has(group ~ "." ~ k ~ ".brier") else "" }}</td>{% endif %}<td class="num">{{ r(group ~ "." ~ k ~ ".margin") }}</td></tr>
+{% endmacro %}
+{% block main %}
+<h1>Against the closing line</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>The closing line is the sharpest public forecast of an NBA game, so I use it as the yardstick, and version 1 doesn't match it. On {{ r("history.moneyline.games") }} past games it covers {{ r("history.moneyline.share") }} of the distance from a simple Elo rating to the line.</p>
+</div>
+
+<h2>Win probability</h2>
+<div class="scroll">
+<table class="compare">
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
+  <tbody>
+  {{ row("Elo and rest", "history.moneyline", "elo") }}
+  {{ row("Version 1, last game's lineup", "history.moneyline", "last") }}
+  {{ row("Version 1, told who actually played", "history.moneyline", "played") }}
+  {{ row("The closing line", "history.moneyline", "line") }}
+  </tbody>
+</table>
+</div>
+<p class="source">Regular-season games with a closing moneyline, 2009-10 to December 22, 2022. Each season is forecast by a model that saw only earlier seasons. Box scores: SportsDataverse. Lines: a public domain file on Kaggle.</p>
+<p>AUC is the chance that a home win had a higher forecast than a home loss, so higher is better. A Brier score is the average squared miss, so lower is better.</p>
+<p>The third row knows more than anyone does before tip. It's there to show what perfect news about who plays would be worth. There were no saved injury lists for those seasons, so the second row is the fair one.</p>
+
+<h2>Total points</h2>
+<div class="scroll">
+<table class="compare">
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Miss on the total, points</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">The league's recent average</th><td class="num">{{ r("total.level.miss") }}</td></tr>
+  <tr><th scope="row">Version 1, last game's lineup</th><td class="num">{{ r("total.last.miss") }}</td></tr>
+  <tr><th scope="row">Version 1, told who actually played</th><td class="num">{{ r("total.played.miss") }}</td></tr>
+  <tr><th scope="row">The closing total</th><td class="num">{{ r("total.line.miss") }}</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="source">{{ r("total.games") }} regular-season games with a closing total, 2009-10 to 2024-25.</p>
+
+<h2>This season, before the record began</h2>
+<div class="scroll">
+<table class="compare">
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th></tr></thead>
+  <tbody>
+  {{ row("Elo and rest", "season", "elo") }}
+  {{ row("Version 1, last game's lineup", "season", "last") }}
+  {{ row("Version 1, that morning's injury list", "season", "list") }}
+  {{ row("Version 1, told who actually played", "season", "played") }}
+  {{ row("The point spread", "season", "line") }}
+  </tbody>
+</table>
+</div>
+<p class="source">{{ r("season.games") }} games from October 20 to December 27, 2026, worked out afterward. These aren't part of the record.</p>
+<p>The live forecasts work like the third row. The morning list lowered the Brier score by {{ r("season.gain") }} against using the last lineup, with a 95% range of {{ r("season.gain_low") }} to {{ r("season.gain_high") }}. That range includes zero, so I can't say yet that the list helps.</p>
+{% endblock %}

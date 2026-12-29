@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %} | {{ site_name }}</title>
+<meta name="description" content="{% block about %}Win probability, expected margin and expected total for every NBA game, posted before tip and graded afterward.{% endblock %}">
+<link rel="icon" href="assets/ball.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <div class="shell">
+    <a class="name" href="index.html">{{ site_name }}</a>
+    <nav aria-label="Pages">
+      {% for file, label in pages %}
+      <a href="{{ file }}"{% if file == page %} aria-current="page"{% endif %}>{{ "The line" if file == "line.html" else label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main id="main" class="shell">
+{% block main %}{% endblock %}
+</main>
+<footer class="shell">
+  <p>By Alex Allen. The code, the plan and every stored forecast are <a href="{{ repo }}">on GitHub</a>. Data from <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Not connected with the NBA or any team.</p>
+</footer>
+</body>
+</html>

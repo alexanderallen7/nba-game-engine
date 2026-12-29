@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block about %}Every forecast posted before an NBA game, and how it turned out.{% endblock %}
+{% block main %}
+<h1>The record</h1>
+<div class="short">
+  <h2>In short</h2>
+  <p>Every forecast here was posted before tip and graded afterward, and none has been changed.
+  {% if not graded %}No games have been graded yet.{% elif graded < 200 %}{{ r("live.graded") }} {{ "game is" if graded == 1 else "games are" }} graded so far, too few to say how good the forecasts are.{% else %}{{ r("live.graded") }} games are graded so far.{% endif %}</p>
+</div>
+
+<h2>Score so far</h2>
+<dl class="counts">
+  <div><dt>Games graded</dt><dd>{{ r("live.graded") }}</dd></div>
+  <div><dt>Games missed</dt><dd>{{ r("live.missed") }}</dd></div>
+  <div><dt>Forecasts posted</dt><dd>{{ r("live.published") }}</dd></div>
+  {% if graded %}<div><dt>Favorite won</dt><dd>{{ r("live.right") }} of {{ r("live.graded") }}</dd></div>{% endif %}
+</dl>
+{% if graded %}
+<div class="scroll">
+<table class="compare">
+  <thead><tr><th scope="col">Forecast</th><th scope="col" class="num">Brier score</th><th scope="col" class="num">Miss on the margin, points</th><th scope="col" class="num">Miss on the total, points</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Last one before tip</th><td class="num">{{ r("live.last.brier") }}</td><td class="num">{{ r("live.last.margin") }}</td><td class="num">{{ r("live.last.total") }}</td></tr>
+    <tr><th scope="row">First one of the day</th><td class="num">{{ r("live.first.brier") }}</td><td class="num">{{ r("live.first.margin") }}</td><td class="num">{{ r("live.first.total") }}</td></tr>
+    <tr><th scope="row">Elo and rest alone</th><td class="num">{{ r("live.elo.brier") }}</td><td class="num">{{ r("live.elo.margin") }}</td><td class="num"></td></tr>
+  </tbody>
+</table>
+</div>
+{% endif %}
+<p>A Brier score is the average squared miss of a win probability, and lower is better. Calling every game even scores {{ c("score.COIN", "2") }}. The misses are averages in points. A missed game is one that tipped before a forecast went up. It's counted here, left out of the score and never filled in.</p>
+
+<h2>Every game</h2>
+{% if done or waiting or void %}
+{% macro says(x) %}
+{% set l = leader(x, teams) %}
+<td class="num">{{ l.p_abbr }} {{ f("f.%s.p_home"|format(x.n), l.p_how) }}</td><td class="num">{% if l.m_abbr %}{{ l.m_abbr }} by {{ f("f.%s.margin"|format(x.n), "abs1") }}{% else %}Even{% endif %}</td><td class="num">{{ f("f.%s.total"|format(x.n), "0") }}</td>
+{% endmacro %}
+<div class="scroll">
+<table class="log">
+  <thead><tr><th scope="col">Date</th><th scope="col">Final score</th><th scope="col" class="num">Win chance</th><th scope="col" class="num">Margin</th><th scope="col" class="num">Total</th><th scope="col" class="num">Margin miss</th><th scope="col" class="num">Total miss</th></tr></thead>
+  <tbody>
+  {% for x in waiting|reverse %}
+  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}, no score yet</td>{{ says(x) }}<td colspan="2"></td></tr>
+  {% endfor %}
+  {% for g in done %}
+  {% set ref = "g.%s.%s."|format(g.game_id, g.date) %}
+  <tr><td>{{ short_date(g.date) }}</td><td>{{ g.away }} {{ f(ref ~ "away_score") }} at {{ g.home }} {{ f(ref ~ "home_score") }}</td>
+  {% if g.last %}{{ says(g.last) }}<td class="num">{{ f(ref ~ "margin_miss", "1") }}</td><td class="num">{{ f(ref ~ "total_miss", "1") }}</td>{% else %}<td colspan="5" class="gone">Missed. It tipped before a forecast went up</td>{% endif %}</tr>
+  {% endfor %}
+  {% for x in void|reverse %}
+  <tr><td>{{ short_date(x.date) }}</td><td>{{ x.away }} at {{ x.home }}</td><td colspan="5" class="gone">Not played that day, so its forecast is void</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="source">Each row shows the last forecast before tip. Earlier ones are in <a href="{{ repo }}/blob/main/live/forecasts.csv">the full file</a>. Misses are in points. Final scores: SportsDataverse.</p>
+{% else %}
+<p>The first games show up here the morning after they're played.</p>
+{% endif %}
+
+<h2>How you can check it</h2>
+<p>Each stored forecast carries a SHA-256 hash that covers its own numbers and the hash of the one before it. Changing an old forecast would break every hash after it, and GitHub keeps the time each batch arrived. The files are in <a href="{{ repo }}/tree/main/live">the live folder</a>.</p>
+{% endblock %}

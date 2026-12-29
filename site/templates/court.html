@@ -1,0 +1,19 @@
+{# A slice down the middle of the floor, in feet. The ball's distance between the hoops is the home team's chance. #}
+{% macro strip(p, label) %}
+<svg class="court" viewBox="0 0 94 16" role="img" aria-label="{{ label }}" preserveAspectRatio="xMidYMid meet">
+  <rect class="floor" width="94" height="16"/>
+  <rect class="paint" x="0" y="0" width="19" height="16"/><rect class="paint" x="75" y="0" width="19" height="16"/>
+  <g class="lines">
+    <path d="M47 0V16M19 0V16M75 0V16"/>
+    <circle cx="47" cy="8" r="6"/>
+    <path d="M19 2A6 6 0 0 1 19 14M75 2A6 6 0 0 0 75 14"/>
+    <path d="M27.61 0A23.75 23.75 0 0 1 27.61 16M66.39 0A23.75 23.75 0 0 0 66.39 16"/>
+    <path d="M4 5V11M90 5V11"/>
+    <circle cx="5.25" cy="8" r=".75"/><circle cx="88.75" cy="8" r=".75"/>
+  </g>
+  <g transform="translate({{ '%.2f' % (5.25 + 83.5 * p) }} 8)">
+    <circle class="ball" r="2.7"/>
+    <path class="seams" d="M-2.7 0H2.7M0 -2.7V2.7M-1.9 -1.9A2.7 2.7 0 0 1 -1.9 1.9M1.9 -1.9A2.7 2.7 0 0 0 1.9 1.9"/>
+  </g>
+</svg>
+{% endmacro %}

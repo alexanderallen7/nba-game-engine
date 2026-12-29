@@ -139,7 +139,7 @@ def run(now: dt.datetime, raw: Path, folder: Path = config.LIVE, models: Path = 
     ends, odd = finals(schedule, box, now)
     notes += odd
     results = book_.add_results(now, ends)
-    row = {"run_at": stamp(now), "run_id": os.environ.get("GITHUB_RUN_ID", ""), "commit": os.environ.get("GITHUB_SHA", "")[:12], "date": day, "games": len(made) + late, "added": added,
+    row = {"run_at": stamp(now), "run_id": os.environ.get("GITHUB_RUN_ID", ""), "commit": os.environ.get("NBAENGINE_COMMIT", "")[:12], "date": day, "games": len(made) + late, "added": added,
            "unchanged": same, "too_late": late, "list_day": list_day or "", "results_through": state.results_through, "results_missing": waiting, "results_added": results,
            **{f"{k}_sha256": sources.sha256(p)[:16] if p.exists() else "" for k, p in paths.items() if k != "plays"}, "note": "; ".join(notes)}
     book_.add_run(row)
