@@ -186,6 +186,20 @@ the average miss is 0.75 of a minute or less. The number of games lost is report
 ridge regression on how the score moves with each lineup, pulled toward the box score rating. The
 strength of the pull is picked on the settings seasons. Kept only under the rule in section 4.
 
+*How the on-court ratings are tuned* (added December 28, 2026, after the lineups were rebuilt and before any
+rating was worked out). 97.7% of games pass the tolerance above. Each stretch with the same ten players is
+one observation: the margin, over the possessions played. A rating is points of margin per 100 possessions.
+Older stretches count less. The pull is toward a box score rating: weights on the 14 stats, learned from
+earlier seasons' stretches. I try half-lives of 200, 400 and 800 days and pulls worth 1,000, 3,000 and 9,000
+possessions, and pick by the average squared miss on the margin, on the settings seasons with the guess
+lineup. Then the rating goes into the game model beside what is already there and has to pass section 4.
+
+*Other changes to try* (listed before trying them, each judged by section 4 on the settings seasons, in this
+order): the box score rating's own settings (how fast old games fade, the pull to average, the carry between
+seasons), three games in four nights and four in six, travel, altitude in Denver and Utah, the league's recent
+home advantage, and giving recent seasons more weight when the game model is fit. Trying several raises the
+chance that one passes by luck, so the count goes on the site, and the check seasons are the guard.
+
 **Who plays, and how much.** For each player, a chance of playing and a number of minutes if he does.
 On history this can use rest, back-to-backs, recent minutes and who was missing lately. The injury
 list can only be tested on this season, and the site will say so. A minutes model has to beat the
