@@ -268,7 +268,7 @@ The live record. The scheduled job recomputes these on every run.
 |---|---|---|---|
 | `live.graded` | 0 | regular-season games graded | `record.numbers` |
 | `live.missed` | 0 | regular-season games with no forecast before tip | `record.numbers` |
-| `live.published` | 9 | forecasts published, later ones for the same game included | `record.numbers` |
+| `live.published` | 18 | forecasts published, later ones for the same game included | `record.numbers` |
 
 ## minutes
 
