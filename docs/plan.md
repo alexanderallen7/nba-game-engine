@@ -227,8 +227,11 @@ If a result looks too good, I assume it saw the future and look for that first.
 | Date | Version | What was scored |
 |---|---|---|
 | Dec 28, 2026 | Rough model | Section 2's tables |
+| Dec 28, 2026 | Version 1 | The same measures with All-Star games left out, and the average miss on totals through 2024-25 |
 
 ## 11. Amendments
 
 | Date | Change | Why | After seeing a result? |
 |---|---|---|---|
+| Dec 28, 2026 | Section 7: version 1 is checked against section 2 in two steps. With the rough model's own rules the code matches every number. With section 3's rule on All-Star games applied, one number moves in the last digit: the last-lineup Brier score is 0.2091 and not 0.2090 | The rough model counted 22 All-Star games as real games. Section 3 leaves them out | Yes |
+| Dec 28, 2026 | Section 7: the total gives half weight to games 100 games back | It had the lowest average miss of the four on the settings seasons, 14.86 points against 14.94 for the worst | Picked by the rule in section 7 |

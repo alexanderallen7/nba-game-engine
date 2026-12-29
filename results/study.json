@@ -1,0 +1,266 @@
+{
+ "data.box_rows": {
+  "note": "player lines of box scores read, 2007-08 to this season",
+  "source": "study.run",
+  "text": "661,385",
+  "value": 661385
+ },
+ "history.disagree": {
+  "note": "games where the win probability and the expected margin favored different teams",
+  "source": "study.run",
+  "text": "2.5%",
+  "value": 0.024972514528035172
+ },
+ "history.moneyline.elo.auc": {
+  "note": "AUC, Elo and rest, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.713",
+  "value": 0.7133631644328586
+ },
+ "history.moneyline.elo.brier": {
+  "note": "Brier score, Elo and rest, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.2109",
+  "value": 0.21092227708666061
+ },
+ "history.moneyline.elo.margin": {
+  "note": "average miss on the margin in points, Elo and rest, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "9.84",
+  "value": 9.843367632720865
+ },
+ "history.moneyline.games": {
+  "note": "games: regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "15,891",
+  "value": 15891
+ },
+ "history.moneyline.last.auc": {
+  "note": "AUC, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.720",
+  "value": 0.7196097435794665
+ },
+ "history.moneyline.last.brier": {
+  "note": "Brier score, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.2091",
+  "value": 0.2090511938448954
+ },
+ "history.moneyline.last.margin": {
+  "note": "average miss on the margin in points, players, last game's lineup, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "9.76",
+  "value": 9.763463209672366
+ },
+ "history.moneyline.line.auc": {
+  "note": "AUC, the closing line, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.736",
+  "value": 0.7355632992239168
+ },
+ "history.moneyline.line.brier": {
+  "note": "Brier score, the closing line, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.2034",
+  "value": 0.20344856164621772
+ },
+ "history.moneyline.line.margin": {
+  "note": "average miss on the margin in points, the closing line, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "9.55",
+  "value": 9.549911883182276
+ },
+ "history.moneyline.played.auc": {
+  "note": "AUC, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.727",
+  "value": 0.7271208835568183
+ },
+ "history.moneyline.played.brier": {
+  "note": "Brier score, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "0.2067",
+  "value": 0.20670346715097795
+ },
+ "history.moneyline.played.margin": {
+  "note": "average miss on the margin in points, players, who actually played, regular season, 2009-10 to December 22, 2022, with a closing moneyline",
+  "source": "study.run",
+  "text": "9.74",
+  "value": 9.73689490241245
+ },
+ "history.moneyline.share": {
+  "note": "share of the Brier gap between Elo and the closing line that player ratings close, with the last game's lineup",
+  "source": "study.run",
+  "text": "25%",
+  "value": 0.2503551622584032
+ },
+ "history.spread.elo.margin": {
+  "note": "average miss on the margin in points, Elo and rest, regular season, 2009-10 to 2024-25, with a closing spread",
+  "source": "study.run",
+  "text": "10.01",
+  "value": 10.006794087807423
+ },
+ "history.spread.games": {
+  "note": "games: regular season, 2009-10 to 2024-25, with a closing spread",
+  "source": "study.run",
+  "text": "19,101",
+  "value": 19101
+ },
+ "history.spread.last.margin": {
+  "note": "average miss on the margin in points, players, last game's lineup, regular season, 2009-10 to 2024-25, with a closing spread",
+  "source": "study.run",
+  "text": "9.92",
+  "value": 9.919746835967146
+ },
+ "history.spread.line.margin": {
+  "note": "average miss on the margin in points, the closing line, regular season, 2009-10 to 2024-25, with a closing spread",
+  "source": "study.run",
+  "text": "9.68",
+  "value": 9.681849117847234
+ },
+ "history.spread.played.margin": {
+  "note": "average miss on the margin in points, players, who actually played, regular season, 2009-10 to 2024-25, with a closing spread",
+  "source": "study.run",
+  "text": "9.89",
+  "value": 9.886186198999809
+ },
+ "model.games": {
+  "note": "games version 1 was fit on, 2008-09 to 2025-26, playoffs included",
+  "source": "study.run",
+  "text": "23,077",
+  "value": 23077
+ },
+ "season.elo.auc": {
+  "note": "AUC, Elo and rest, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.699",
+  "value": 0.699091338830821
+ },
+ "season.elo.brier": {
+  "note": "Brier score, Elo and rest, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.2263",
+  "value": 0.22626294366383082
+ },
+ "season.elo.margin": {
+  "note": "average miss on the margin in points, Elo and rest, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "11.38",
+  "value": 11.380621679134707
+ },
+ "season.gain": {
+  "note": "how much lower the Brier score is with that morning's list than with the last game's lineup",
+  "source": "study.run",
+  "text": "0.0016",
+  "value": 0.001566208063185186
+ },
+ "season.gain_high": {
+  "note": "top of its 95% range",
+  "source": "study.run",
+  "text": "0.0053",
+  "value": 0.00533794630860364
+ },
+ "season.gain_low": {
+  "note": "bottom of its 95% range",
+  "source": "study.run",
+  "text": "-0.0022",
+  "value": -0.0022359089613266394
+ },
+ "season.games": {
+  "note": "games: this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "478",
+  "value": 478
+ },
+ "season.last.auc": {
+  "note": "AUC, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.715",
+  "value": 0.7146733897088432
+ },
+ "season.last.brier": {
+  "note": "Brier score, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.2202",
+  "value": 0.22021266648231203
+ },
+ "season.last.margin": {
+  "note": "average miss on the margin in points, players, last game's lineup, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "11.19",
+  "value": 11.191114646089313
+ },
+ "season.line.margin": {
+  "note": "average miss on the margin in points, the closing line, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "10.92",
+  "value": 10.92468619246862
+ },
+ "season.list.auc": {
+  "note": "AUC, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.717",
+  "value": 0.7170719750687186
+ },
+ "season.list.brier": {
+  "note": "Brier score, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.2186",
+  "value": 0.21864645841912686
+ },
+ "season.list.margin": {
+  "note": "average miss on the margin in points, players, that morning's injury list, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "11.17",
+  "value": 11.174819402565802
+ },
+ "season.played.auc": {
+  "note": "AUC, players, who actually played, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.723",
+  "value": 0.723112208274244
+ },
+ "season.played.brier": {
+  "note": "Brier score, players, who actually played, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "0.2160",
+  "value": 0.21599530458029062
+ },
+ "season.played.margin": {
+  "note": "average miss on the margin in points, players, who actually played, this season before the live record, with an injury list no more than two days old",
+  "source": "study.run",
+  "text": "11.13",
+  "value": 11.128997093157329
+ },
+ "total.games": {
+  "note": "games: regular season, 2009-10 to 2024-25, with a closing total",
+  "source": "study.run",
+  "text": "19,104",
+  "value": 19104
+ },
+ "total.last.miss": {
+  "note": "average miss on the total in points, players, last game's lineup",
+  "source": "study.run",
+  "text": "14.93",
+  "value": 14.925423926903498
+ },
+ "total.level.miss": {
+  "note": "average miss on the total in points, the league's recent average",
+  "source": "study.run",
+  "text": "15.54",
+  "value": 15.543542955326982
+ },
+ "total.line.miss": {
+  "note": "average miss on the total in points, the closing total",
+  "source": "study.run",
+  "text": "13.93",
+  "value": 13.931454145728644
+ },
+ "total.played.miss": {
+  "note": "average miss on the total in points, players, who actually played",
+  "source": "study.run",
+  "text": "14.78",
+  "value": 14.782029144656494
+ }
+}

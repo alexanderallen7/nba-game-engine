@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nbaengine"
+version = "0.1.0"
+description = "NBA forecasts from player ratings, posted before tip and graded in public"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas>=2.2,<3", "pyarrow", "jinja2", "tzdata"]
+
+[project.optional-dependencies]
+dev = ["scikit-learn", "scipy", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
