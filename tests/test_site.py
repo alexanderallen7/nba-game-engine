@@ -5,7 +5,7 @@ import shutil
 import pytest
 from conftest import NAMES, utc
 
-from nbaengine import config, live, record, sitebuild
+from nbaengine import config, live, picture, record, sitebuild
 from nbaengine.ledger import Ledger
 from nbaengine.results import Results, load_all, markdown
 
@@ -75,6 +75,11 @@ def test_the_committed_numbers_match_the_committed_record():
     if saved or Ledger(config.LIVE).forecasts:
         assert json.loads(json.dumps(record.numbers(Ledger(config.LIVE)).entries)) == saved
     assert (config.ROOT / "RESULTS.md").read_text(encoding="utf-8") == markdown(load_all())
+
+
+def test_the_readme_chart_matches_the_registry():
+    for theme in picture.THEMES:
+        assert (picture.FOLDER / f"steps-{theme}.svg").read_text(encoding="utf-8") == picture.draw(load_all(), theme), "run picture.save()"
 
 
 def test_readme_numbers_come_from_the_registry():

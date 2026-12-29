@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, first_model, floor, lines, minutes, oncourt, score, shooting, sources, v1, v2, v3
+from . import config, first_model, floor, lines, minutes, oncourt, picture, score, shooting, sources, v1, v2, v3
 from . import simulate as sim
 from .book import Book
 from .minutes import Habits
@@ -454,6 +454,8 @@ def run(odds: Path, first: Path, raw: Path = config.RAW, results: Path = config.
     (results / "charts.json").write_text(json.dumps(charts, indent=1) + "\n", encoding="utf-8", newline="\n")
     games.to_parquet(config.WORK / "games.parquet", index=False)
     write_markdown(results)
+    if results == config.RESULTS:
+        picture.save()
     return games
 
 

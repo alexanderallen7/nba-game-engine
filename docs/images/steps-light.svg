@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img" aria-label="How far each step gets from my first model to the closing line"><style>text{font:15px -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:#2a1a4a}.soft{fill:#665b80;font-size:14px}.small{fill:#665b80;font-size:12.5px}.ours{font-weight:700}</style>
+<circle cx="7" cy="14" r="6" fill="#6a45c4"/><text x="20" y="19">Past seasons, 2009-10 to 2022-23</text>
+<circle cx="287" cy="14" r="6" fill="#d9660a"/><text x="300" y="19">Later seasons, 2023-24 to 2025-26</text>
+<text x="359.7" y="68" class="soft" text-anchor="middle">My first model</text><text x="669.1" y="68" class="soft" text-anchor="middle">The closing line</text>
+<path d="M282.4 92V368" stroke="#dcd7e6"/><text x="282.4" y="388" class="soft" text-anchor="middle">-25%</text>
+<path d="M359.7 78V368" stroke="#665b80"/><text x="359.7" y="388" class="soft" text-anchor="middle">0%</text>
+<path d="M437.1 92V368" stroke="#dcd7e6"/><text x="437.1" y="388" class="soft" text-anchor="middle">25%</text>
+<path d="M514.4 92V368" stroke="#dcd7e6"/><text x="514.4" y="388" class="soft" text-anchor="middle">50%</text>
+<path d="M591.7 92V368" stroke="#dcd7e6"/><text x="591.7" y="388" class="soft" text-anchor="middle">75%</text>
+<path d="M669.1 78V368" stroke="#665b80"/><text x="669.1" y="388" class="soft" text-anchor="middle">100%</text>
+<text x="0" y="120">Elo and rest</text>
+<path d="M365.7 106H419.4" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="393.2" cy="106" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="111" text-anchor="end">11%</text>
+<path d="M244.1 124H361.5" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="313.6" cy="124" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="129" text-anchor="end">-15%</text>
+<text x="0" y="166">Player ratings from box scores</text>
+<path d="M424.5 152H491.8" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="458.9" cy="152" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="157" text-anchor="end">32%</text>
+<path d="M298.4 170H435.5" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="378.1" cy="170" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="175" text-anchor="end">6%</text>
+<text x="0" y="212">Better player ratings</text>
+<path d="M479.2 198H544.4" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="511.1" cy="198" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="203" text-anchor="end">49%</text>
+<path d="M373.8 216H498.0" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="442.2" cy="216" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="221" text-anchor="end">27%</text>
+<text x="0" y="258" class="ours">Better minutes, the engine</text>
+<path d="M493.7 244H561.0" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="526.7" cy="244" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="249" text-anchor="end">54%</text>
+<path d="M394.9 262H518.9" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="462.4" cy="262" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="267" text-anchor="end">33%</text>
+<text x="0" y="304">Told who was available</text>
+<path d="M584.8 290H656.2" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="618.3" cy="290" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="295" text-anchor="end">84%</text>
+<path d="M549.1 308H655.0" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="600.1" cy="308" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="313" text-anchor="end">78%</text>
+<text x="0" y="350">Told who actually played</text>
+<path d="M606.6 336H670.9" stroke="#6a45c4" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="637.1" cy="336" r="6" fill="#6a45c4" stroke="#ffffff" stroke-width="2"/><text x="760" y="341" text-anchor="end">90%</text>
+<path d="M565.4 354H673.8" stroke="#d9660a" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"/><circle cx="615.9" cy="354" r="6" fill="#d9660a" stroke="#ffffff" stroke-width="2"/><text x="760" y="359" text-anchor="end">83%</text>
+<text x="468.0" y="412" class="soft" text-anchor="middle">Share of the gap closed</text>
+<text x="0" y="442" class="small">Brier score, regular-season games. The bars are 95% ranges. "Told who was available" starts in 2013-14.</text><text x="0" y="460" class="small">Box scores and play-by-play: SportsDataverse. Older lines: a public domain file on Kaggle.</text>
+</svg>
