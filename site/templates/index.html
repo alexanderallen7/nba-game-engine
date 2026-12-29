@@ -22,7 +22,7 @@
 {% endif %}
 <div class="short">
   <h2>In short</h2>
-  <p>Each game gets a win probability, an expected margin and an expected total before tip, and a posted forecast never changes.
+  <p>Each game gets a win probability, an expected margin and an expected total before tip, and a posted forecast is never edited, though a newer one can be added until then.
   {% if graded %}{{ r("live.graded") }} {{ "game has" if graded == 1 else "games have" }} been graded so far, and the favorite won {{ r("live.right") }} of {{ r("live.favored") }}.{% else %}The record is new, so no games have been graded yet.{% endif %}</p>
 </div>
 {% if slate and games %}
