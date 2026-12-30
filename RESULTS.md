@@ -266,9 +266,30 @@ The live record. The scheduled job recomputes these on every run.
 
 | Key | Shown as | What it is | From |
 |---|---|---|---|
-| `live.graded` | 0 | regular-season games graded | `record.numbers` |
+| `live.days` | 1 | game days graded | `record.numbers` |
+| `live.elo.brier` | 0.1153 | Brier score, Elo and rest alone | `record.numbers` |
+| `live.elo.margin` | 13.4 | average miss on the margin in points, Elo and rest alone | `record.numbers` |
+| `live.favored` | 8 | graded games with a favorite, which leaves out those at 50% | `record.numbers` |
+| `live.first.brier` | 0.2047 | Brier score, first forecast of the day | `record.numbers` |
+| `live.first.margin` | 14.9 | average miss on the margin in points, first forecast of the day | `record.numbers` |
+| `live.first.total` | 16.2 | average miss on the total in points, first forecast of the day | `record.numbers` |
+| `live.graded` | 9 | regular-season games graded | `record.numbers` |
+| `live.last.brier` | 0.1660 | Brier score, last forecast before tip | `record.numbers` |
+| `live.last.margin` | 14.0 | average miss on the margin in points, last forecast before tip | `record.numbers` |
+| `live.last.total` | 15.7 | average miss on the total in points, last forecast before tip | `record.numbers` |
+| `live.lined.elo.brier` | 0.1153 | Brier score, Elo and rest, on graded games with a closing spread | `record.numbers` |
+| `live.lined.elo.margin` | 13.41 | average miss on the margin in points, Elo and rest, on graded games with a closing spread | `record.numbers` |
+| `live.lined.engine.brier` | 0.1660 | Brier score, the last forecast before tip, on graded games with a closing spread | `record.numbers` |
+| `live.lined.engine.margin` | 14.01 | average miss on the margin in points, the last forecast before tip, on graded games with a closing spread | `record.numbers` |
+| `live.lined.first.brier` | 0.1309 | Brier score, my first model, on graded games with a closing spread | `record.numbers` |
+| `live.lined.games` | 9 | graded games with a closing spread | `record.numbers` |
+| `live.lined.line.brier` | 0.1329 | Brier score, the closing spread, on graded games with a closing spread | `record.numbers` |
+| `live.lined.line.margin` | 13.39 | average miss on the margin in points, the closing spread, on graded games with a closing spread | `record.numbers` |
+| `live.margin_inside` | 56% | graded games whose margin landed inside the published range, which is meant to hold 80% | `record.numbers` |
 | `live.missed` | 0 | regular-season games with no forecast before tip | `record.numbers` |
-| `live.published` | 24 | forecasts published, later ones for the same game included | `record.numbers` |
+| `live.published` | 30 | forecasts published, later ones for the same game included | `record.numbers` |
+| `live.right` | 6 | graded games the favorite won | `record.numbers` |
+| `live.total_inside` | 67% | graded games whose total landed inside the published range, which is meant to hold 80% | `record.numbers` |
 
 ## minutes
 
