@@ -1,83 +1,59 @@
 {
- "date": "2026-12-29",
- "updated_at": "2026-12-30T03:32:59Z",
+ "date": "2026-12-30",
+ "updated_at": "2026-12-30T07:56:52Z",
  "games": [
   {
-   "game_id": 401910211,
-   "tip": "2026-12-30T00:00:00Z",
-   "away": "CHI",
-   "home": "ATL",
+   "game_id": 401910220,
+   "tip": "2026-12-31T00:00:00Z",
+   "away": "NO",
+   "home": "DET",
    "off": false,
    "neutral": false
   },
   {
-   "game_id": 401910212,
-   "tip": "2026-12-30T00:00:00Z",
-   "away": "ORL",
-   "home": "CHA",
+   "game_id": 401910221,
+   "tip": "2026-12-31T00:30:00Z",
+   "away": "WSH",
+   "home": "TOR",
    "off": false,
    "neutral": false
   },
   {
-   "game_id": 401910213,
-   "tip": "2026-12-30T00:00:00Z",
-   "away": "LAC",
-   "home": "IND",
+   "game_id": 401910222,
+   "tip": "2026-12-31T01:00:00Z",
+   "away": "BOS",
+   "home": "CHI",
    "off": false,
    "neutral": false
   },
   {
-   "game_id": 401910214,
-   "tip": "2026-12-30T01:00:00Z",
-   "away": "MIA",
-   "home": "DAL",
-   "off": false,
-   "neutral": false
-  },
-  {
-   "game_id": 401910215,
-   "tip": "2026-12-30T01:00:00Z",
-   "away": "SA",
-   "home": "MEM",
-   "off": false,
-   "neutral": false
-  },
-  {
-   "game_id": 401910216,
-   "tip": "2026-12-30T01:00:00Z",
-   "away": "MIL",
-   "home": "OKC",
-   "off": false,
-   "neutral": false
-  },
-  {
-   "game_id": 401910217,
-   "tip": "2026-12-30T03:00:00Z",
-   "away": "BKN",
-   "home": "POR",
-   "off": false,
-   "neutral": false
-  },
-  {
-   "game_id": 401910218,
-   "tip": "2026-12-30T03:00:00Z",
+   "game_id": 401910223,
+   "tip": "2026-12-31T02:00:00Z",
    "away": "PHI",
-   "home": "SAC",
+   "home": "PHX",
    "off": false,
    "neutral": false
   },
   {
-   "game_id": 401910219,
-   "tip": "2026-12-30T03:30:00Z",
+   "game_id": 401910224,
+   "tip": "2026-12-31T02:00:00Z",
+   "away": "NY",
+   "home": "UTAH",
+   "off": false,
+   "neutral": false
+  },
+  {
+   "game_id": 401910225,
+   "tip": "2026-12-31T03:00:00Z",
    "away": "HOU",
-   "home": "LAL",
+   "home": "GS",
    "off": false,
    "neutral": false
   }
  ],
  "next": {
-  "date": "2026-12-30",
-  "games": 6
+  "date": "2026-12-31",
+  "games": 9
  },
  "void": [],
  "teams": {
