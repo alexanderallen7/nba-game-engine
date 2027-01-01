@@ -287,7 +287,7 @@ The live record. The scheduled job recomputes these on every run.
 | `live.lined.line.margin` | 9.77 | average miss on the margin in points, the closing spread, on graded games with a closing spread | `record.numbers` |
 | `live.margin_inside` | 73% | graded games whose margin landed inside the published range, which is meant to hold 80% | `record.numbers` |
 | `live.missed` | 0 | regular-season games with no forecast before tip | `record.numbers` |
-| `live.published` | 48 | forecasts published, later ones for the same game included | `record.numbers` |
+| `live.published` | 54 | forecasts published, later ones for the same game included | `record.numbers` |
 | `live.right` | 10 | graded games the favorite won | `record.numbers` |
 | `live.total_inside` | 80% | graded games whose total landed inside the published range, which is meant to hold 80% | `record.numbers` |
 
