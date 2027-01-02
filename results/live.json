@@ -128,8 +128,8 @@
  "live.published": {
   "note": "forecasts published, later ones for the same game included",
   "source": "record.numbers",
-  "text": "60",
-  "value": 60
+  "text": "70",
+  "value": 70
  },
  "live.right": {
   "note": "graded games the favorite won",
