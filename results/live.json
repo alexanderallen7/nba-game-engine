@@ -2,122 +2,122 @@
  "live.days": {
   "note": "game days graded",
   "source": "record.numbers",
-  "text": "3",
-  "value": 3
+  "text": "4",
+  "value": 4
  },
  "live.elo.brier": {
   "note": "Brier score, Elo and rest alone",
   "source": "record.numbers",
-  "text": "0.1327",
-  "value": 0.13265701625
+  "text": "0.1288",
+  "value": 0.12877717433333333
  },
  "live.elo.margin": {
   "note": "average miss on the margin in points, Elo and rest alone",
   "source": "record.numbers",
-  "text": "10.7",
-  "value": 10.706666666666665
+  "text": "10.6",
+  "value": 10.638333333333332
  },
  "live.favored": {
   "note": "graded games with a favorite, which leaves out those at 50%",
   "source": "record.numbers",
-  "text": "22",
-  "value": 22
+  "text": "28",
+  "value": 28
  },
  "live.first.brier": {
   "note": "Brier score, first forecast of the day",
   "source": "record.numbers",
-  "text": "0.1707",
-  "value": 0.17073732541666667
+  "text": "0.1626",
+  "value": 0.16257303699999998
  },
  "live.first.margin": {
   "note": "average miss on the margin in points, first forecast of the day",
   "source": "record.numbers",
-  "text": "11.1",
-  "value": 11.118333333333334
+  "text": "10.8",
+  "value": 10.841666666666669
  },
  "live.first.total": {
   "note": "average miss on the total in points, first forecast of the day",
   "source": "record.numbers",
-  "text": "12.8",
-  "value": 12.787083333333335
+  "text": "11.4",
+  "value": 11.420333333333334
  },
  "live.graded": {
   "note": "regular-season games graded",
   "source": "record.numbers",
-  "text": "24",
-  "value": 24
+  "text": "30",
+  "value": 30
  },
  "live.last.brier": {
   "note": "Brier score, last forecast before tip",
   "source": "record.numbers",
-  "text": "0.1569",
-  "value": 0.15694763375
+  "text": "0.1517",
+  "value": 0.15171879766666668
  },
  "live.last.margin": {
   "note": "average miss on the margin in points, last forecast before tip",
   "source": "record.numbers",
-  "text": "10.8",
-  "value": 10.835416666666665
+  "text": "10.6",
+  "value": 10.628333333333332
  },
  "live.last.total": {
   "note": "average miss on the total in points, last forecast before tip",
   "source": "record.numbers",
-  "text": "12.6",
-  "value": 12.567916666666667
+  "text": "11.1",
+  "value": 11.120666666666667
  },
  "live.lined.elo.brier": {
   "note": "Brier score, Elo and rest, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "0.1327",
-  "value": 0.13265701625
+  "text": "0.1288",
+  "value": 0.12877717433333333
  },
  "live.lined.elo.margin": {
   "note": "average miss on the margin in points, Elo and rest, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "10.71",
-  "value": 10.706666666666665
+  "text": "10.64",
+  "value": 10.638333333333332
  },
  "live.lined.engine.brier": {
   "note": "Brier score, the last forecast before tip, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "0.1569",
-  "value": 0.15694763375
+  "text": "0.1517",
+  "value": 0.15171879766666668
  },
  "live.lined.engine.margin": {
   "note": "average miss on the margin in points, the last forecast before tip, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "10.84",
-  "value": 10.835416666666665
+  "text": "10.63",
+  "value": 10.628333333333332
  },
  "live.lined.first.brier": {
   "note": "Brier score, my first model, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "0.1290",
-  "value": 0.12899392541666665
+  "text": "0.1262",
+  "value": 0.12615783933333333
  },
  "live.lined.games": {
   "note": "graded games with a closing spread",
   "source": "record.numbers",
-  "text": "24",
-  "value": 24
+  "text": "30",
+  "value": 30
  },
  "live.lined.line.brier": {
   "note": "Brier score, the closing spread, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "0.1339",
-  "value": 0.13391879041666666
+  "text": "0.1395",
+  "value": 0.13949917999999997
  },
  "live.lined.line.margin": {
   "note": "average miss on the margin in points, the closing spread, on graded games with a closing spread",
   "source": "record.numbers",
-  "text": "10.33",
-  "value": 10.333333333333334
+  "text": "10.57",
+  "value": 10.566666666666666
  },
  "live.margin_inside": {
   "note": "graded games whose margin landed inside the published range, which is meant to hold 80%",
   "source": "record.numbers",
-  "text": "71%",
-  "value": 0.7083333333333334
+  "text": "70%",
+  "value": 0.7
  },
  "live.missed": {
   "note": "regular-season games with no forecast before tip",
@@ -128,19 +128,19 @@
  "live.published": {
   "note": "forecasts published, later ones for the same game included",
   "source": "record.numbers",
-  "text": "70",
-  "value": 70
+  "text": "80",
+  "value": 80
  },
  "live.right": {
   "note": "graded games the favorite won",
   "source": "record.numbers",
-  "text": "17",
-  "value": 17
+  "text": "22",
+  "value": 22
  },
  "live.total_inside": {
   "note": "graded games whose total landed inside the published range, which is meant to hold 80%",
   "source": "record.numbers",
-  "text": "79%",
-  "value": 0.7916666666666666
+  "text": "83%",
+  "value": 0.8333333333333334
  }
 }
